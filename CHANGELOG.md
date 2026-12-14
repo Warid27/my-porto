@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — project preview videos
+- Five projects (Pemiyos, Saga Advisor, BOOMSMEA, Shooter, CHAILLUBOT) now play a short silent loop recorded from their live sites, made with Remotion from real screenshots. Source and frames are in `video/`.
+- A loop loads only when its project scrolls into view, pauses when it leaves, and has a Pause preview button. Under reduced motion nothing plays until the button is pressed; the screenshot stays in place underneath.
+
 ### Added — project screenshots
 - Each project now shows a real screenshot of its live site (captured 2026-12-15 at 1280×800), optimised to WebP by `astro:assets`.
 - NUI Hand Tracking keeps a quiet text frame until a screenshot from a device with a webcam is added.

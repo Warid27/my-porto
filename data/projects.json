@@ -15,7 +15,8 @@
       "description": "A collaborative web app and my most significant contribution so far, with work across the whole stack.",
       "todo": "Owner: describe what Pemiyos does, who it is for, and which parts you built. The live page could not be read to fill this in.",
       "image": "pemiyos.jpg",
-      "imageAlt": "Pemiyos sign-in page with the heading Masuk Sekarang and username and password fields"
+      "imageAlt": "Pemiyos sign-in page with the heading Masuk Sekarang and username and password fields",
+      "video": "pemiyos.mp4"
     },
     {
       "name": "NUI Hand Tracking",
@@ -42,7 +43,8 @@
       "description": "Frontend of a travel platform prototype for trips to Saudi Arabia: Umrah and Hajj packages, hotels, flights, open trips and destinations, written in Indonesian.",
       "todo": "Owner: confirm your role and that the frontend is built with Next.js.",
       "image": "saga-advisor.jpg",
-      "imageAlt": "Saga Advisor home page with the headline Jelajahi Indahnya Arab Saudi and a search bar for hotels, restaurants and flights"
+      "imageAlt": "Saga Advisor home page with the headline Jelajahi Indahnya Arab Saudi and a search bar for hotels, restaurants and flights",
+      "video": "saga-advisor.mp4"
     },
     {
       "name": "Crossy Road Three.js",
@@ -69,7 +71,8 @@
       "description": "A bomb game made for LKS 2025, the vocational skills competition. Three difficulty levels, a timer, and counters for walls destroyed and enemies defeated.",
       "todo": "Owner: confirm the LKS level (regional, provincial or national) and the stack. GitHub lists the repo as mostly PHP, while the old site said pure HTML, CSS and JS.",
       "image": "boomsmea.jpg",
-      "imageAlt": "BOOMSMEA start screen with skeleton, brick wall and dog sprites above username and level fields"
+      "imageAlt": "BOOMSMEA start screen with skeleton, brick wall and dog sprites above username and level fields",
+      "video": "boomsmea.mp4"
     },
     {
       "name": "Shooter",
@@ -82,7 +85,8 @@
       ],
       "description": "A target-shooting game built as LKS practice. Enter a name, pick a difficulty, score as much as you can in 30 seconds, then check the leaderboard of recent matches.",
       "image": "shooter.jpg",
-      "imageAlt": "Shooter start screen with the game logo, two guns and three targets to pick from"
+      "imageAlt": "Shooter start screen with the game logo, two guns and three targets to pick from",
+      "video": "shooter.mp4"
     },
     {
       "name": "CHAILLUBOT",
@@ -96,7 +100,8 @@
       "description": "A site by a team from SMKN 2 Magelang that introduces AI tools such as ChatGPT, Suno and QuillBot to students and teachers, with simple tutorials.",
       "todo": "Owner: add which part of the site you built.",
       "image": "chaillubot.jpg",
-      "imageAlt": "CHAILLUBOT home page with the headline Tren Populer: Kehebatan AI Terkini and a row of AI tool logos"
+      "imageAlt": "CHAILLUBOT home page with the headline Tren Populer: Kehebatan AI Terkini and a row of AI tool logos",
+      "video": "chaillubot.mp4"
     }
   ]
 }

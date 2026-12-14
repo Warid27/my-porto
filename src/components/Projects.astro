@@ -7,6 +7,7 @@ type Project = (typeof projectsData.projects)[number] & {
   image?: string;
   imageAlt?: string;
   imageNote?: string;
+  video?: string;
   repo?: string;
   featured?: boolean;
   badge?: string;
@@ -32,8 +33,8 @@ const shotFor = (file?: string) => (file ? shots[`../assets/projects/${file}`]?.
         const shot = shotFor(project.image);
         return (
           <li class={`grid grid-cols-1 md:grid-cols-12 md:items-center gap-x-12 gap-y-6 ${project.featured ? 'py-10 md:py-14' : 'py-8 md:py-10'}`}>
-            <figure class={`jp-shot ${project.featured ? 'md:col-span-7' : 'md:col-span-5'}`}>
-              {shot ? (
+            <figure class={`jp-shot ${project.featured ? 'md:col-span-7' : 'md:col-span-5'}`} data-preview={shot && project.video ? '' : undefined}>
+              {shot && (
                 <Image
                   src={shot}
                   alt={project.imageAlt ?? ''}
@@ -42,7 +43,15 @@ const shotFor = (file?: string) => (file ? shots[`../assets/projects/${file}`]?.
                   loading={i === 0 ? 'eager' : 'lazy'}
                   class="jp-shot-img"
                 />
-              ) : (
+              )}
+              {shot && project.video && (
+                <>
+                  {/* A short loop recorded from the live site. It loads only when scrolled into view and never plays on its own under reduced motion. */}
+                  <video class="jp-shot-video" data-src={`/videos/${project.video}`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+                  <button type="button" class="jp-shot-toggle" hidden>Pause preview</button>
+                </>
+              )}
+              {!shot && (
                 <div class="jp-shot-empty">
                   <p class="font-display text-[1.375rem] leading-snug text-[var(--text-primary)] max-w-[24ch]">{project.imageNote ?? 'Open the live site to see it.'}</p>
                 </div>
@@ -73,3 +82,40 @@ const shotFor = (file?: string) => (file ? shots[`../assets/projects/${file}`]?.
     </ul>
   </div>
 </section>
+
+<script>
+  // Plays each project's preview loop only while it is on screen. Under reduced motion it waits for a press.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-preview]').forEach((figure) => {
+    const video = figure.querySelector('video');
+    const toggle = figure.querySelector('button');
+    if (!video || !toggle) return;
+    let pausedByVisitor = reduce.matches;
+    let inView = false;
+
+    const sync = () => {
+      toggle.textContent = video.paused ? 'Play preview' : 'Pause preview';
+      toggle.setAttribute('aria-pressed', String(!video.paused));
+    };
+    const play = () => {
+      if (!video.src) video.src = video.dataset.src ?? '';
+      video.play().catch(() => {});
+    };
+
+    video.addEventListener('playing', () => { figure.classList.add('is-playing'); sync(); });
+    video.addEventListener('pause', sync);
+    toggle.hidden = false;
+    sync();
+
+    toggle.addEventListener('click', () => {
+      if (video.paused) { pausedByVisitor = false; play(); }
+      else { pausedByVisitor = true; video.pause(); }
+    });
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView && !pausedByVisitor) play();
+      else if (!inView) video.pause();
+    }, { threshold: 0.35 }).observe(figure);
+  });
+</script>
