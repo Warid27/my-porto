@@ -164,6 +164,30 @@ a:hover > .jp-arrow { transform: translate(2px, -2px); }
 .jp-rows > * { border-top: 1px solid var(--border); }
 .jp-rows > *:last-child { border-bottom: 1px solid var(--border); }
 
+/* ---- PROJECT SCREENSHOTS ---- */
+.jp-shot {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-card);
+}
+.jp-shot-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.jp-shot-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem;
+}
+
 /* ---- FORM INPUTS (underline style) ---- */
 .jp-field-label {
   display: block;

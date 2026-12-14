@@ -5,55 +5,98 @@
     {
       "name": "Pemiyos",
       "url": "https://pemiyos.netlify.app/",
-      "tags": ["Web app", "Full-stack", "Team project"],
+      "tags": [
+        "Web app",
+        "Full-stack",
+        "Team project"
+      ],
       "featured": true,
       "badge": "My biggest contribution",
       "description": "A collaborative web app and my most significant contribution so far, with work across the whole stack.",
-      "todo": "Owner: describe what Pemiyos does, who it is for, and which parts you built. The live page could not be read to fill this in."
+      "todo": "Owner: describe what Pemiyos does, who it is for, and which parts you built. The live page could not be read to fill this in.",
+      "image": "pemiyos.jpg",
+      "imageAlt": "Pemiyos sign-in page with the heading Masuk Sekarang and username and password fields"
     },
     {
       "name": "NUI Hand Tracking",
       "url": "https://try-nui.al-warid.web.id/",
       "repo": "https://github.com/Warid27/try-nui",
-      "tags": ["Three.js", "MediaPipe", "Experiment"],
-      "description": "Move a particle system with your hands through the webcam. An open palm attracts, a fist repels, a pinch freezes. Hand tracking by MediaPipe, particles in Three.js, no framework."
+      "tags": [
+        "Three.js",
+        "MediaPipe",
+        "Experiment"
+      ],
+      "description": "Move a particle system with your hands through the webcam. An open palm attracts, a fist repels, a pinch freezes. Hand tracking by MediaPipe, particles in Three.js, no framework.",
+      "imageNote": "Runs on your webcam, so it is best seen live.",
+      "todo": "Owner: add a screenshot taken on your own device (the capture browser had no WebGL)."
     },
     {
       "name": "Saga Advisor",
       "url": "https://saga-advisor.vercel.app/",
       "repo": "https://github.com/Warid27/saga-advisor-frontend",
-      "tags": ["Next.js", "Travel", "Prototype"],
+      "tags": [
+        "Next.js",
+        "Travel",
+        "Prototype"
+      ],
       "description": "Frontend of a travel platform prototype for trips to Saudi Arabia: Umrah and Hajj packages, hotels, flights, open trips and destinations, written in Indonesian.",
-      "todo": "Owner: confirm your role and that the frontend is built with Next.js."
+      "todo": "Owner: confirm your role and that the frontend is built with Next.js.",
+      "image": "saga-advisor.jpg",
+      "imageAlt": "Saga Advisor home page with the headline Jelajahi Indahnya Arab Saudi and a search bar for hotels, restaurants and flights"
     },
     {
       "name": "Crossy Road Three.js",
       "url": "https://crossy-road-threejs-next.vercel.app/",
-      "tags": ["Three.js", "Next.js", "3D game"],
-      "description": "A 3D browser take on the Crossy Road idea, built with Three.js and Next.js. Pick a character and hop across the road, with collision detection and a score counter."
+      "repo": "https://github.com/Warid27/crossy-road-threejs",
+      "tags": [
+        "Three.js",
+        "Next.js",
+        "3D game"
+      ],
+      "description": "A 3D browser take on the Crossy Road idea, built with Three.js and Next.js. Pick a character and hop across the road, with collision detection and a score counter.",
+      "image": "crossy-road.jpg",
+      "imageAlt": "Crossy Road start screen on a blue to purple gradient with a character picker and a green Play button"
     },
     {
       "name": "BOOMSMEA",
       "url": "https://lks-2025-warid.vercel.app/",
       "repo": "https://github.com/Warid27/lks-2025-warid",
-      "tags": ["Browser game", "LKS 2025", "Competition"],
+      "tags": [
+        "Browser game",
+        "LKS 2025",
+        "Competition"
+      ],
       "description": "A bomb game made for LKS 2025, the vocational skills competition. Three difficulty levels, a timer, and counters for walls destroyed and enemies defeated.",
-      "todo": "Owner: confirm the LKS level (regional, provincial or national) and the stack. GitHub lists the repo as mostly PHP, while the old site said pure HTML, CSS and JS."
+      "todo": "Owner: confirm the LKS level (regional, provincial or national) and the stack. GitHub lists the repo as mostly PHP, while the old site said pure HTML, CSS and JS.",
+      "image": "boomsmea.jpg",
+      "imageAlt": "BOOMSMEA start screen with skeleton, brick wall and dog sprites above username and level fields"
     },
     {
       "name": "Shooter",
       "url": "https://latihan-lks.vercel.app/",
       "repo": "https://github.com/Warid27/latihan-lks",
-      "tags": ["Browser game", "JavaScript", "LKS practice"],
-      "description": "A target-shooting game built as LKS practice. Enter a name, pick a difficulty, score as much as you can in 30 seconds, then check the leaderboard of recent matches."
+      "tags": [
+        "Browser game",
+        "JavaScript",
+        "LKS practice"
+      ],
+      "description": "A target-shooting game built as LKS practice. Enter a name, pick a difficulty, score as much as you can in 30 seconds, then check the leaderboard of recent matches.",
+      "image": "shooter.jpg",
+      "imageAlt": "Shooter start screen with the game logo, two guns and three targets to pick from"
     },
     {
       "name": "CHAILLUBOT",
       "url": "https://chaillubot.vercel.app/",
       "repo": "https://github.com/Warid27/CHAILLUBOT",
-      "tags": ["Education", "AI tools", "Team project"],
+      "tags": [
+        "Education",
+        "AI tools",
+        "Team project"
+      ],
       "description": "A site by a team from SMKN 2 Magelang that introduces AI tools such as ChatGPT, Suno and QuillBot to students and teachers, with simple tutorials.",
-      "todo": "Owner: add which part of the site you built."
+      "todo": "Owner: add which part of the site you built.",
+      "image": "chaillubot.jpg",
+      "imageAlt": "CHAILLUBOT home page with the headline Tren Populer: Kehebatan AI Terkini and a row of AI tool logos"
     }
   ]
 }
