@@ -1,28 +1,30 @@
 ---
+import { Icon } from 'astro-icon/components';
 import site from '../../data/site.json';
 ---
-<nav id="navbar" aria-label="Primary navigation" class="fixed top-0 left-0 w-full z-50 h-16" style="background: rgba(245,239,230,0.85); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); border-bottom: 1px solid var(--border); transition: background 300ms ease;">
-  <div class="max-w-[1200px] mx-auto px-[clamp(1.5rem,5vw,5rem)] h-full flex items-center justify-between">
-    <a href="/#home" class="font-display font-semibold text-xl text-[var(--text-primary)] no-underline tracking-tight">{site.shortName}<span aria-hidden="true" style="color: var(--accent-sakura);">.</span></a>
+<nav id="navbar" aria-label="Primary navigation" class="fixed top-0 left-0 w-full z-50 h-16 transition-colors duration-300" style="background: rgba(245,239,230,0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+  <div class="jp-wrap h-full flex items-center justify-between">
+    <a href="/#home" class="font-display font-semibold text-[1.375rem] text-[var(--text-primary)] no-underline">{site.shortName}<span aria-hidden="true" class="jp-accent">.</span></a>
     <div class="hidden lg:flex items-center gap-8">
-      {site.nav.map(link => <a href={link.href} class="jp-nav-link font-body font-normal text-sm text-[var(--text-secondary)]">{link.label}</a>)}
-      <a href={site.cta.href} class="jp-btn-primary text-sm" style="padding: 8px 20px;">{site.cta.label}</a>
+      {site.nav.map(link => <a href={link.href} class="jp-nav-link text-[0.9375rem] text-[var(--text-secondary)]">{link.label}</a>)}
+      <a href={site.cta.href} class="jp-btn-primary" style="padding: 0.5rem 1.125rem;">{site.cta.label}</a>
     </div>
-    <button id="hamburger" class="lg:hidden flex flex-col gap-[5px] bg-transparent border-none cursor-pointer p-1" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-      <span aria-hidden="true" class="block w-6 h-[1.5px] bg-[var(--text-primary)] rounded-full"></span><span aria-hidden="true" class="block w-6 h-[1.5px] bg-[var(--text-primary)] rounded-full"></span><span aria-hidden="true" class="block w-4 h-[1.5px] bg-[var(--text-primary)] rounded-full ml-auto"></span>
+    <button id="hamburger" class="lg:hidden flex flex-col gap-[5px] bg-transparent border-none cursor-pointer p-3 -mr-3" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span aria-hidden="true" class="block w-6 h-[1.5px] bg-[var(--text-primary)]"></span><span aria-hidden="true" class="block w-6 h-[1.5px] bg-[var(--text-primary)]"></span><span aria-hidden="true" class="block w-4 h-[1.5px] bg-[var(--text-primary)] ml-auto"></span>
     </button>
   </div>
 </nav>
 <div id="mobile-menu" aria-hidden="true" aria-label="Mobile navigation">
-  <button id="menu-close" class="absolute top-6 right-8 text-[var(--text-muted)] text-[40px] font-body font-light bg-transparent border-none cursor-pointer leading-none" aria-label="Close menu">&times;</button>
-  {site.nav.map(link => <a href={link.href} class="font-display text-5xl font-light text-[var(--text-primary)] no-underline">{link.label}</a>)}
+  <button id="menu-close" class="absolute top-3 right-[var(--gutter)] text-[var(--text-secondary)] bg-transparent border-none cursor-pointer p-3 -mr-3" aria-label="Close menu"><Icon name="lucide:x" aria-hidden="true" class="w-6 h-6" /></button>
+  {site.nav.map(link => <a href={link.href} class="font-display text-[2.75rem] font-medium leading-tight text-[var(--text-primary)] no-underline">{link.label}</a>)}
 </div>
 <script>
   const nav = document.getElementById('navbar');
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobile-menu');
   const closeBtn = document.getElementById('menu-close');
-  const setMenu = (open: boolean) => { mobileMenu?.classList.toggle('open', open); mobileMenu?.setAttribute('aria-hidden', String(!open)); hamburger?.setAttribute('aria-expanded', String(open)); hamburger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); if (open) closeBtn?.focus(); else hamburger?.focus(); };
-  window.addEventListener('scroll', () => { if (nav) nav.style.background = window.scrollY > 80 ? 'rgba(245,239,230,0.95)' : 'rgba(245,239,230,0.85)'; }, { passive: true });
-  hamburger?.addEventListener('click', () => setMenu(true)); closeBtn?.addEventListener('click', () => setMenu(false)); mobileMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false))); document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
+  const setMenu = (open: boolean) => { mobileMenu?.classList.toggle('open', open); mobileMenu?.setAttribute('aria-hidden', String(!open)); hamburger?.setAttribute('aria-expanded', String(open)); hamburger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); document.body.style.overflow = open ? 'hidden' : ''; if (open) closeBtn?.focus(); else hamburger?.focus(); };
+  const onScroll = () => { if (nav) nav.style.boxShadow = window.scrollY > 24 ? '0 1px 0 rgba(44,36,32,0.12)' : 'none'; };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  hamburger?.addEventListener('click', () => setMenu(true)); closeBtn?.addEventListener('click', () => setMenu(false)); mobileMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false))); document.addEventListener('keydown', event => { if (event.key === 'Escape' && mobileMenu?.classList.contains('open')) setMenu(false); });
 </script>

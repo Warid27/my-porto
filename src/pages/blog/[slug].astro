@@ -25,13 +25,14 @@ const breadcrumbs = [
   publishedTime={new Date(post.pubDate).toISOString()}
   breadcrumbs={breadcrumbs}
   bodyClass="jp-blog"
+  lang="id"
 >
   <Navbar />
   <main class="pt-[clamp(6rem,12vw,9rem)] pb-[clamp(5rem,10vw,8rem)]">
     <article class="max-w-[760px] mx-auto px-6">
-      <a href="/blog/" class="jp-label inline-block mb-8">← Kembali ke semua tulisan</a>
+      <a href="/blog/" class="blog-back mb-8"><span class="blog-back-arrow" aria-hidden="true">←</span> Kembali ke semua tulisan</a>
 
-      <header class="mb-[clamp(2rem,4vw,3rem)]" data-aos="fade-up">
+      <header class="mb-[clamp(2rem,4vw,3rem)]">
         <h1 class="blog-title blog-title--page">{post.title}</h1>
         <p class="blog-intro">{post.description}</p>
         <div class="flex flex-wrap items-center gap-2 mt-6">
@@ -47,7 +48,7 @@ const breadcrumbs = [
 
       <BlogCover image={post.image} class="mb-10" loading="eager" />
 
-      <div class="blog-prose space-y-6" data-aos="fade-up">
+      <div class="blog-prose space-y-6">
         {post.content.map(paragraph => <p>{paragraph}</p>)}
       </div>
     </article>

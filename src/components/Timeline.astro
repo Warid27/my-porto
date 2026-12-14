@@ -1,49 +1,20 @@
 ---
 import timeline from '../../data/timeline.json';
 ---
-<section id="timeline" class="py-[clamp(4rem,8vw,8rem)] bg-[var(--bg-base)]" style="border-top: 1px solid var(--border);">
-  <div class="max-w-[1200px] mx-auto px-[clamp(1.5rem,5vw,5rem)]">
-    <div class="text-center mb-16" data-aos="fade-up">
-      <span class="jp-label">{timeline.sectionLabel}</span>
-      <h2 class="jp-heading" style="font-size: clamp(2rem, 4vw, 2.5rem);">{timeline.heading}</h2>
-    </div>
-
-    <div class="relative">
-      <div class="timeline-connector hidden lg:block"></div>
-
+<section id="timeline" class="jp-section">
+  <div class="jp-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
+    <h2 class="jp-heading lg:col-span-4">{timeline.heading}</h2>
+    <ol class="lg:col-span-8 jp-rows">
       {timeline.entries.map(entry => (
-        <div class={`relative flex flex-col lg:flex-row items-center ${entry !== timeline.entries[timeline.entries.length - 1] ? 'mb-12' : ''}`} data-aos={entry.side === 'left' ? 'fade-right' : 'fade-left'}>
-          {entry.side === 'left' && <div class="hidden lg:block w-1/2"></div>}
-          {entry.side === 'right' && (
-            <div class="lg:w-1/2 lg:pr-12 w-full">
-              <div class="jp-card p-6">
-                <span class="jp-label mb-2">{entry.label}</span>
-                <div class="flex items-center gap-3 mb-2">
-                  <span class="font-body font-normal text-sm" style={`color: ${entry.accent};`}>{entry.year}</span>
-                  <h3 class="font-body font-medium text-base text-[var(--text-primary)]">{entry.title}</h3>
-                </div>
-                <p class="font-body font-normal text-sm text-[var(--text-secondary)] mb-2">{entry.role}</p>
-                <p class="font-body font-light text-[13px] text-[var(--text-muted)] leading-relaxed">{entry.description}</p>
-              </div>
-            </div>
-          )}
-          <div class="hidden lg:block timeline-dot"></div>
-          {entry.side === 'left' && (
-            <div class="lg:w-1/2 lg:pl-12 w-full">
-              <div class="jp-card p-6">
-                <span class="jp-label mb-2">{entry.label}</span>
-                <div class="flex items-center gap-3 mb-2">
-                  <span class="font-body font-normal text-sm" style={`color: ${entry.accent};`}>{entry.year}</span>
-                  <h3 class="font-body font-medium text-base text-[var(--text-primary)]">{entry.title}</h3>
-                </div>
-                <p class="font-body font-normal text-sm text-[var(--text-secondary)] mb-2">{entry.role}</p>
-                <p class="font-body font-light text-[13px] text-[var(--text-muted)] leading-relaxed">{entry.description}</p>
-              </div>
-            </div>
-          )}
-          {entry.side === 'right' && <div class="hidden lg:block w-1/2"></div>}
-        </div>
+        <li class="py-7 grid grid-cols-[4.5rem_1fr] sm:grid-cols-[7rem_1fr] gap-x-6">
+          <p class="jp-meta pt-1">{entry.year}{entry.end && <> to {entry.end}</>}</p>
+          <div>
+            <h3 class="font-display text-[1.625rem] font-semibold leading-tight text-[var(--text-primary)]">{entry.title}</h3>
+            <p class="mt-1 text-[0.9375rem] text-[var(--text-secondary)]">{entry.role} <span class="text-[var(--text-muted)]">· {entry.kind}</span></p>
+            <p class="mt-3 max-w-[60ch] text-[var(--text-secondary)]">{entry.description}</p>
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   </div>
 </section>

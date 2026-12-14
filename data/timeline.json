@@ -1,42 +1,34 @@
 {
-  "sectionLabel": "My Journey",
-  "heading": "From curious kid to working developer.",
+  "heading": "Work and school",
   "entries": [
     {
       "year": "2025",
-      "label": "Present Role",
+      "end": "now",
+      "kind": "Work",
       "title": "Reka Solusi Teknologi",
-      "role": "Full-time Developer",
-      "description": "Building digital solutions for real clients. Taking what I learned into production every day.",
-      "accent": "var(--accent-sakura)",
-      "side": "left"
+      "role": "Full-time developer",
+      "description": "Building software for real clients and taking what I learned into production every day."
     },
     {
       "year": "2023",
-      "label": "Past Role",
+      "kind": "Internship",
       "title": "PT Teknoreka Inovasi",
-      "role": "Internship — Web Developer",
-      "description": "Applied web dev skills in a professional environment for the first time. Learned that real codebases have feelings.",
-      "accent": "var(--accent-stone)",
-      "side": "right"
+      "role": "Web developer intern",
+      "description": "Applied web development skills in a professional environment for the first time."
     },
     {
       "year": "2022",
-      "label": "Education",
+      "kind": "School",
       "title": "SMKN 2 Kota Magelang",
-      "role": "Vocational High School · PPLG Major",
-      "description": "Chose the software development major and never looked back. This is where the obsession became a career path.",
-      "accent": "var(--accent-moss)",
-      "side": "left"
+      "role": "Vocational high school, PPLG (software and game development)",
+      "description": "Chose the software development major and never looked back. This is where the interest became a career path."
     },
     {
       "year": "2019",
-      "label": "Education",
+      "kind": "School",
       "title": "SMPN 1 Kota Magelang",
-      "role": "Junior High School",
-      "description": "Where it all began. Discovered programming between physics homework and bad guitar solos.",
-      "accent": "var(--accent-sakura)",
-      "side": "right"
+      "role": "Junior high school",
+      "description": "Where I first wrote code, somewhere between physics homework and guitar practice."
     }
   ]
 }

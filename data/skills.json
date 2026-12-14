@@ -1,69 +1,77 @@
 {
-  "sectionLabel": "Skills & Tech",
-  "heading": "The tools that make the magic happen.",
+  "heading": "Tools I work with",
+  "intro": "Grouped by where they sit in a project.",
   "categories": [
     {
       "id": "frontend",
       "label": "Frontend",
-      "accent": "var(--accent-sakura)",
       "items": [
-        { "icon": "simple-icons:nextdotjs", "name": "Next.js", "desc": "React framework for production" },
-        { "icon": "simple-icons:react", "name": "React", "desc": "UI component library" },
-        { "icon": "simple-icons:vuedotjs", "name": "Vue.js", "desc": "Progressive JS framework" },
-        { "icon": "simple-icons:astro", "name": "Astro", "desc": "Content-first static sites" },
-        { "icon": "simple-icons:flutter", "name": "Flutter", "desc": "Cross-platform UI toolkit" },
-        { "icon": "simple-icons:threedotjs", "name": "Three.js", "desc": "3D graphics in browser" },
-        { "icon": "simple-icons:tailwindcss", "name": "Tailwind CSS", "desc": "Utility-first styling" },
-        { "icon": "simple-icons:typescript", "name": "TypeScript", "desc": "Typed JavaScript" }
+        { "icon": "simple-icons:nextdotjs", "name": "Next.js" },
+        { "icon": "simple-icons:react", "name": "React" },
+        { "icon": "simple-icons:vuedotjs", "name": "Vue.js" },
+        { "icon": "simple-icons:astro", "name": "Astro" },
+        { "icon": "simple-icons:threedotjs", "name": "Three.js" },
+        { "icon": "simple-icons:tailwindcss", "name": "Tailwind CSS" },
+        { "icon": "simple-icons:typescript", "name": "TypeScript" }
+      ]
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile",
+      "items": [
+        { "icon": "simple-icons:flutter", "name": "Flutter" },
+        { "icon": "simple-icons:dart", "name": "Dart" }
       ]
     },
     {
       "id": "backend",
       "label": "Backend",
-      "accent": "var(--accent-moss)",
       "items": [
-        { "icon": "simple-icons:nodedotjs", "name": "Node.js", "desc": "JS runtime for servers" },
-        { "icon": "simple-icons:express", "name": "Express", "desc": "Minimal web framework" },
-        { "icon": "simple-icons:laravel", "name": "Laravel", "desc": "PHP web framework" },
-        { "icon": "simple-icons:python", "name": "Python", "desc": "Scripting & automation" },
-        { "icon": "simple-icons:dart", "name": "Dart", "desc": "Language behind Flutter" },
-        { "icon": "simple-icons:csharp", "name": "C#", "desc": "Games & .NET apps" },
-        { "icon": "simple-icons:javascript", "name": "JavaScript", "desc": "Language of the web" }
+        { "icon": "simple-icons:nodedotjs", "name": "Node.js" },
+        { "icon": "simple-icons:express", "name": "Express" },
+        { "icon": "simple-icons:laravel", "name": "Laravel" },
+        { "icon": "simple-icons:php", "name": "PHP" },
+        { "icon": "simple-icons:python", "name": "Python" },
+        { "icon": "simple-icons:javascript", "name": "JavaScript" }
+      ]
+    },
+    {
+      "id": "games",
+      "label": "Games",
+      "items": [
+        { "icon": "simple-icons:csharp", "name": "C#" },
+        { "icon": "simple-icons:unity", "name": "Unity" },
+        { "icon": "simple-icons:threedotjs", "name": "Three.js" }
       ]
     },
     {
       "id": "database",
-      "label": "Database",
-      "accent": "var(--accent-sakura)",
+      "label": "Data",
       "items": [
-        { "icon": "simple-icons:postgresql", "name": "PostgreSQL", "desc": "Relational SQL database" },
-        { "icon": "simple-icons:mysql", "name": "MySQL", "desc": "Widely-used SQL DB" },
-        { "icon": "simple-icons:mongodb", "name": "MongoDB", "desc": "NoSQL document store" },
-        { "icon": "simple-icons:supabase", "name": "Supabase", "desc": "Open-source Firebase alt" }
+        { "icon": "simple-icons:postgresql", "name": "PostgreSQL" },
+        { "icon": "simple-icons:mysql", "name": "MySQL" },
+        { "icon": "simple-icons:mongodb", "name": "MongoDB" },
+        { "icon": "simple-icons:supabase", "name": "Supabase" }
       ]
     },
     {
-      "id": "devops",
-      "label": "DevOps",
-      "accent": "var(--accent-charcoal)",
+      "id": "ops",
+      "label": "Shipping",
       "items": [
-        { "icon": "simple-icons:docker", "name": "Docker", "desc": "Container runtime" },
-        { "icon": "simple-icons:vercel", "name": "Vercel", "desc": "Serverless deployment" },
-        { "icon": "simple-icons:netlify", "name": "Netlify", "desc": "JAMstack hosting" },
-        { "icon": "simple-icons:github", "name": "GitHub", "desc": "Version control & CI/CD" },
-        { "icon": "simple-icons:cloudflare", "name": "Cloudflare", "desc": "CDN, DNS & security" },
-        { "icon": "simple-icons:linux", "name": "Linux / VPS", "desc": "Self-hosted environments" }
+        { "icon": "simple-icons:git", "name": "Git" },
+        { "icon": "simple-icons:github", "name": "GitHub Actions" },
+        { "icon": "simple-icons:docker", "name": "Docker" },
+        { "icon": "simple-icons:cloudflare", "name": "Cloudflare" },
+        { "icon": "simple-icons:vercel", "name": "Vercel" },
+        { "icon": "simple-icons:netlify", "name": "Netlify" },
+        { "icon": "simple-icons:linux", "name": "Linux servers" }
       ]
     },
     {
-      "id": "other",
-      "label": "Other",
-      "accent": "var(--accent-stone)",
+      "id": "design",
+      "label": "Design",
       "items": [
-        { "icon": "simple-icons:git", "name": "Git", "desc": "Version control" },
-        { "icon": "simple-icons:figma", "name": "Figma", "desc": "UI/UX design" },
-        { "icon": "simple-icons:visualstudiocode", "name": "VS Code", "desc": "Primary editor" },
-        { "icon": "simple-icons:threedotjs", "name": "Three.js", "desc": "3D graphics in browser" }
+        { "icon": "simple-icons:figma", "name": "Figma" }
       ]
     }
   ]

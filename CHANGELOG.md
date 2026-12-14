@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — Japandi refinement (design review against Impeccable)
+- Removed the small uppercase labels above every heading; headings now carry each section alone.
+- Replaced card grids (skills, timeline, about info, contact links) with hairline-ruled lists, so hierarchy comes from type and space.
+- Skills shown all at once, grouped by category, without tabs or filler descriptions; duplicate Three.js entry removed from "Other".
+- Projects shown as a typographic index with real descriptions, live and source links; removed the placeholder colour-blob thumbnails.
+- Hero leads with the owner's name and a plain statement; removed the pagoda and sakura illustration and the tech marquee.
+- Removed AOS and the identical fade on every section; one hero entrance remains and respects reduced motion.
+- Raised contrast: body and secondary text now pass 4.5:1, accent text uses a deeper terracotta (5.2:1), body text 16px at weight 400.
+- Emoji icons replaced by drawn icons; blog pages and 404 set `lang="id"`.
+- Project facts corrected from the live pages: CHAILLUBOT is an AI-tools guide for students, the LKS practice project is the "Shooter" game. Added NUI Hand Tracking.
+- README brought up to date (Cloudflare Pages, Bun, Japandi). Open content questions in `docs/content-todo.md`.
+
+### Earlier unreleased
+
 ### Added
 - SEO infrastructure: per-page `<title>`, canonical URL, Open Graph (with `og:image`), Twitter Card, and JSON-LD (`ProfilePage` / `BlogPosting` with optional `BreadcrumbList`) via `src/layouts/Layout.astro`.
 - `@astrojs/sitemap` integration; produces `sitemap-index.xml` and `sitemap-0.xml` on build.
