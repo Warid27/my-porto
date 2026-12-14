@@ -1,0 +1,18 @@
+{
+  "name": "warid-project-previews",
+  "private": true,
+  "type": "module",
+  "description": "Renders the short project preview loops shown on the portfolio, from real screenshots of each live site.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "remotion": "4.0.550",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

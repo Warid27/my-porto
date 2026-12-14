@@ -15,3 +15,6 @@ Facts on the site come only from this repo, the owner's GitHub account (Warid27)
 | `src/assets/projects/` · NUI Hand Tracking | No screenshot yet. The capture browser had no webcam or WebGL, so the live page showed only an error. Add one from your own device as `nui.jpg` and set `"image": "nui.jpg"` in `projects.json`. |
 | `src/assets/projects/` · Pemiyos | The screenshot is the sign-in page, the only screen open without an account. A screenshot from inside the app would show it better. |
 | `src/assets/projects/` · Crossy Road Three.js | The character preview is empty because the capture browser had no WebGL. A screenshot from your device would show the 3D scene. |
+| `video/` · Crossy Road and NUI | No preview video. Both need WebGL, and NUI also needs a webcam, which the recording browser lacked. A screen recording from your own device can be cut into frames under `video/public/frames/<id>/` and rendered the same way. |
+| `video/` · Pemiyos | The loop shows only the splash screen and the sign-in page, since the app needs an account. Frames from inside the app would show more. |
+
