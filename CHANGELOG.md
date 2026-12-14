@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — project screenshots
+- Each project now shows a real screenshot of its live site (captured 2026-12-15 at 1280×800), optimised to WebP by `astro:assets`.
+- NUI Hand Tracking keeps a quiet text frame until a screenshot from a device with a webcam is added.
+- Crossy Road Three.js now links to its source repo.
+
 ### Changed — Japandi refinement (design review against Impeccable)
 - Removed the small uppercase labels above every heading; headings now carry each section alone.
 - Replaced card grids (skills, timeline, about info, contact links) with hairline-ruled lists, so hierarchy comes from type and space.
