@@ -6,7 +6,6 @@ module.exports = {
       fontFamily: {
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         body: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        jp: ['"Noto Serif JP"', 'serif'],
       },
       colors: {
         jp: {

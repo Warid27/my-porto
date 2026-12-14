@@ -1,39 +1,38 @@
 ---
 import projectsData from '../../data/projects.json';
-const { sectionLabel, heading, subtext, projects } = projectsData;
+const { heading, subtext, projects } = projectsData;
+const host = (url: string) => new URL(url).host.replace(/^www\./, '');
 ---
-<section id="projects" class="py-[clamp(4rem,8vw,8rem)] bg-[var(--bg-card)]">
-  <div class="max-w-[1200px] mx-auto px-[clamp(1.5rem,5vw,5rem)]">
-    <div class="mb-12" data-aos="fade-up">
-      <span class="jp-label">{sectionLabel}</span>
-      <h2 class="jp-heading" style="font-size: clamp(2rem, 4vw, 2.5rem);">{heading}</h2>
-      <p class="font-body font-light text-sm text-[var(--text-muted)] mt-2">{subtext}</p>
+<section id="projects" class="jp-section">
+  <div class="jp-wrap">
+    <div class="max-w-[46rem] mb-12">
+      <h2 class="jp-heading">{heading}</h2>
+      <p class="jp-lede mt-4">{subtext}</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      {projects.map((project, i) => (
-        <div class={`jp-card flex flex-col overflow-hidden relative group ${project.featured ? 'lg:col-span-2 lg:row-span-1' : ''}`} data-aos="fade-up" data-aos-delay={i * 80}>
-          <div class="relative aspect-[4/3] overflow-hidden">
-            <img src={project.image} alt={project.name} class="w-full h-full object-cover transition-transform duration-400 ease-out group-hover:scale-[1.06]" style="background: var(--bg-accent);" />
-            <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(44,36,32,0.7) 0%, transparent 60%);"></div>
-            <div class="absolute bottom-0 left-0 right-0 p-5">
-              {project.featured && (
-                <span class="jp-tag mb-2 inline-block" style="background: var(--accent-sakura); color: var(--bg-base); border-color: var(--accent-sakura);">{project.badge || 'Featured'}</span>
-              )}
-              <h3 class="font-body font-medium text-base text-white mb-1">{project.name}</h3>
-              <div class="flex flex-wrap gap-1.5 mb-2">
-                {project.tags.map(tag => (
-                  <span class="font-body font-light text-[10px] uppercase tracking-[0.06em] text-white/70">{tag}</span>
-                ))}
-              </div>
-            </div>
+    <ul class="jp-rows" role="list">
+      {projects.map(project => (
+        <li class={`group grid grid-cols-1 md:grid-cols-12 gap-x-10 gap-y-3 ${project.featured ? 'py-10 md:py-14' : 'py-8'}`}>
+          <div class="md:col-span-5">
+            {project.featured && project.badge && (
+              <p class="jp-meta jp-accent mb-2">{project.badge}</p>
+            )}
+            <h3 class={`font-display font-semibold leading-[1.05] text-[var(--text-primary)] ${project.featured ? 'text-[clamp(2.5rem,5vw,3.75rem)]' : 'text-[clamp(1.75rem,3vw,2.25rem)]'}`}>
+              <a href={project.url} target="_blank" rel="noopener" class="no-underline transition-colors duration-200 hover:text-[var(--accent-ink)]">
+                {project.name}<span class="sr-only"> (opens the live site)</span>
+              </a>
+            </h3>
+            <p class="jp-meta mt-3">{project.tags.join(' · ')}</p>
           </div>
-          <div class="p-5 flex flex-col flex-1">
-            <p class="font-body font-light text-[13px] text-[var(--text-muted)] leading-relaxed mb-3 flex-1">{project.description}</p>
-            <a href={project.url} target="_blank" rel="noopener" class="jp-btn-outline text-sm justify-center">View Project →</a>
+          <p class={`md:col-span-5 text-[var(--text-secondary)] max-w-[60ch] ${project.featured ? 'text-[1.0625rem] md:pt-9' : 'md:pt-2'}`}>{project.description}</p>
+          <div class={`md:col-span-2 flex md:flex-col md:items-end gap-x-6 gap-y-2 text-[0.9375rem] ${project.featured ? 'md:pt-9' : 'md:pt-2'}`}>
+            <a href={project.url} target="_blank" rel="noopener" class="jp-link" aria-label={`Open ${project.name} at ${host(project.url)}`}>Live site <span class="jp-arrow" aria-hidden="true">↗</span></a>
+            {project.repo && (
+              <a href={project.repo} target="_blank" rel="noopener" class="jp-link" aria-label={`Source code of ${project.name} on GitHub`}>Code <span class="jp-arrow" aria-hidden="true">↗</span></a>
+            )}
           </div>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>

@@ -1,24 +1,15 @@
 {
-  "sectionLabel": "About Me",
-  "quote": {
-    "line1": "A Harmonious",
-    "line2": "Blend of Code",
-    "line3": "and Craft."
-  },
+  "heading": "Code, games and a little physics.",
   "paragraphs": [
-    "I'm an ambitious and passionate developer with a strong interest in web development, game design, physics, and music. My journey started with curiosity about how things work — it grew into a commitment to building meaningful digital experiences.",
-    "A graduate of SMKN 2 Magelang (PPLG major), now working full-time at Reka Solusi Teknologi. I experiment daily with Next.js, Laravel, Flutter, Three.js, and anything that challenges me. When I'm not coding, I'm exploring game engines, thinking about physics, or listening to music."
+    "I'm a developer with a strong interest in web development, game design, physics and music. It started with curiosity about how things work, and grew into a commitment to building useful things for the web.",
+    "I studied software development (PPLG) at SMKN 2 Kota Magelang and now work full-time at Reka Solusi Teknologi. I experiment daily with Next.js, Laravel, Flutter and Three.js. Away from the editor I'm usually in a game engine, thinking about physics, or listening to music."
   ],
-  "infoCards": [
-    { "icon": "🎓", "label": "Graduated from", "value": "SMKN 2 Magelang · PPLG Major" },
-    { "icon": "💼", "label": "Working at", "value": "Reka Solusi Teknologi" },
-    { "icon": "📍", "label": "Location", "value": "Magelang, Central Java, Indonesia", "span": true }
-  ],
-  "interestBadges": [
-    "Game Engines",
+  "interestsLabel": "Also into",
+  "interests": [
+    "Game engines",
     "Physics",
     "Music",
-    "Open Source",
-    "3D Graphics"
+    "Open source",
+    "3D graphics"
   ]
 }

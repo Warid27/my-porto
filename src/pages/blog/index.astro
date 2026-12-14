@@ -17,12 +17,12 @@ const breadcrumbs = [
   description={blog.body}
   breadcrumbs={breadcrumbs}
   bodyClass="jp-blog"
+  lang="id"
 >
   <Navbar />
   <main class="pt-[clamp(6rem,12vw,9rem)] pb-[clamp(5rem,10vw,8rem)]">
     <div class="max-w-[760px] mx-auto px-6">
-      <header class="mb-[clamp(3rem,6vw,4.5rem)]" data-aos="fade-up">
-        <span class="jp-label">{blog.sectionLabel}</span>
+      <header class="mb-[clamp(3rem,6vw,4.5rem)]">
         <h1 class="blog-title blog-title--page">{blog.heading}</h1>
         <p class="blog-intro">{blog.body}</p>
         <div class="blog-rule" aria-hidden="true"></div>
@@ -30,7 +30,7 @@ const breadcrumbs = [
 
       <div class="space-y-8">
         {posts.map((post, i) => (
-          <a href={`/blog/${post.slug}/`} class="blog-card p-6 sm:p-8" data-aos="fade-up" data-aos-delay={i * 70}>
+          <a href={`/blog/${post.slug}/`} class="blog-card p-6 sm:p-8">
             <BlogCover image={post.image} class="mb-7" />
             <h2 class="blog-card-title">{post.title}</h2>
             <p class="blog-card-desc">{post.description}</p>

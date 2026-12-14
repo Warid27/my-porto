@@ -1,276 +1,192 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&family=Noto+Serif+JP:wght@300;400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Japandi, kept quiet: washi paper ground, sumi ink text, one terracotta accent.
+  Hierarchy comes from type, space and hairlines, not from cards and shadows.
+*/
 :root {
-  /* Background layers */
-  --bg-base:        #F5EFE6;
-  --bg-card:        #EDE3D5;
+  /* Surfaces */
+  --bg-base:        #F5EFE6;  /* washi */
+  --bg-card:        #EDE3D5;  /* one step deeper, for a single tinted panel */
   --bg-dark:        #2C2420;
-  --bg-accent:      #D4A892;
 
-  /* Text */
-  --text-primary:   #2C2420;
-  --text-secondary: #7A6358;
-  --text-muted:     #80665A;
+  /* Text — every pair below passes 4.5:1 on both surfaces */
+  --text-primary:   #2C2420;  /* sumi, 13.3:1 */
+  --text-secondary: #5E4A40;  /* 7.3:1 */
+  --text-muted:     #6B5549;  /* 6.1:1 on base, 5.5:1 on card */
   --text-inverse:   #F5EFE6;
 
-  /* Accents */
-  --accent-sakura:  #D4907A;
-  --accent-stone:   #C4B5A0;
+  /* Accent: ink version for text and focus, soft version for marks only */
+  --accent-ink:     #9A4F38;  /* 5.2:1 */
+  --accent-sakura:  #D4907A;  /* decorative only, never text */
   --accent-moss:    #8B9E7E;
-  --accent-sand:    #E8D5B7;
-  --accent-charcoal:#4A3C35;
 
-  /* UI */
+  /* Lines */
   --border:         rgba(44, 36, 32, 0.12);
-  --border-strong:  rgba(44, 36, 32, 0.25);
-  --shadow-soft:    0 2px 16px rgba(44, 36, 32, 0.08);
-  --shadow-card:    0 4px 24px rgba(74, 60, 53, 0.08);
-  --radius-card:    12px;
-  --radius-btn:     6px;
-  --radius-chip:    4px;
+  --border-strong:  rgba(44, 36, 32, 0.24);
+
+  --radius-btn:     4px;
+
+  /* Rhythm */
+  --gutter:         clamp(1.25rem, 5vw, 5rem);
+  --section:        clamp(4.5rem, 10vw, 9rem);
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   scrollbar-width: thin;
   scrollbar-color: #D9CEBF transparent;
 }
 
 body {
   font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.65;
   background-color: var(--bg-base);
   color: var(--text-primary);
   overflow-x: hidden;
-  font-weight: 300;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--accent-ink);
 }
 
-/* ---- WARM SELECTION & ELEGANT SCROLLBAR ---- */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
 ::selection {
-  background: rgba(193, 154, 122, 0.35);
-  color: #3A3530;
+  background: rgba(212, 144, 122, 0.32);
+  color: var(--text-primary);
 }
 
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: #D9CEBF;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #C6B8A4;
-  background-clip: padding-box;
-}
+::-webkit-scrollbar-thumb:hover { background: #C6B8A4; background-clip: padding-box; }
 
-/* ---- AOS FALLBACK (Prevent CLS / FOUC) ---- */
-html:not(.no-js) [data-aos] {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease;
+/* ---- LAYOUT ---- */
+.jp-wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
-html:not(.no-js) [data-aos].aos-animate {
-  opacity: 1;
-  visibility: visible;
-}
+.jp-section { padding-block: var(--section); }
+.jp-section + .jp-section { border-top: 1px solid var(--border); }
 
-/* ---- JAPANDI UTILITIES ---- */
-
-.jp-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-  transition: transform 200ms ease, box-shadow 200ms ease;
-}
-.jp-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card);
-}
-
-@layer components {
-  .jp-btn-primary {
-    @apply inline-flex items-center gap-2 px-7 py-3 rounded-md bg-[#4A3C35] text-[#F5EFE6] font-medium text-sm tracking-wide transition-all duration-200 hover:bg-[#D4907A] hover:-translate-y-0.5 no-underline cursor-pointer;
-  }
-  
-  .jp-btn-outline {
-    @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-transparent text-[#2C2420] border-2 border-[#2C2420]/25 font-medium text-sm tracking-wide transition-all duration-200 hover:border-[#D4907A] hover:text-[#D4907A] no-underline cursor-pointer;
-  }
-}
-
-.jp-label {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  display: block;
-  margin-bottom: 1rem;
-}
-
-.jp-heading {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 700;
-  line-height: 1.15;
+/* ---- TYPE ROLES ---- */
+.jp-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
-
-.jp-tag {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-chip);
-  padding: 3px 10px;
-  display: inline-block;
+.jp-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
+.jp-lede {
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 60ch;
+}
+.jp-meta {
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.jp-accent { color: var(--accent-ink); }
+
+/* ---- BUTTONS & LINKS ---- */
+@layer components {
+  .jp-btn-primary {
+    @apply inline-flex items-center gap-2 px-6 py-3 no-underline cursor-pointer;
+    border-radius: var(--radius-btn);
+    background: var(--text-primary);
+    color: var(--text-inverse);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    transition: background-color 200ms var(--ease-out);
+  }
+  .jp-btn-primary:hover { background: var(--accent-ink); }
+  .jp-btn-primary:disabled { opacity: 0.6; cursor: progress; }
+}
+
+.jp-link {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color 200ms ease, text-decoration-color 200ms ease;
+}
+.jp-link:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
+
+.jp-arrow { display: inline-block; transition: transform 260ms var(--ease-out); }
+a:hover > .jp-arrow { transform: translate(2px, -2px); }
 
 /* ---- NAV LINK UNDERLINE ---- */
-.jp-nav-link {
-  position: relative;
-  text-decoration: none;
-}
+.jp-nav-link { position: relative; text-decoration: none; }
 .jp-nav-link::after {
   content: '';
   position: absolute;
-  bottom: -2px; left: 0;
+  bottom: -3px; left: 0;
   width: 100%; height: 1px;
-  background: var(--accent-sakura);
+  background: var(--accent-ink);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 250ms ease;
+  transition: transform 250ms var(--ease-out);
 }
-.jp-nav-link:hover::after {
-  transform: scaleX(1);
-}
+.jp-nav-link:hover { color: var(--text-primary); }
+.jp-nav-link:hover::after { transform: scaleX(1); }
 
-/* ---- HERO GRAIN TEXTURE ---- */
-.jp-grain::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 1;
-}
+/* ---- HAIRLINE LISTS (facts, skills, timeline, projects) ---- */
+.jp-rows > * { border-top: 1px solid var(--border); }
+.jp-rows > *:last-child { border-bottom: 1px solid var(--border); }
 
 /* ---- FORM INPUTS (underline style) ---- */
+.jp-field-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
 .jp-input {
   width: 100%;
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--border-strong);
   border-radius: 0;
-  padding: 0.5rem 0 0.75rem 0;
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 300;
-  font-size: 14px;
+  padding: 0.5rem 0 0.625rem;
+  font: inherit;
+  font-size: 1rem;
   color: var(--text-primary);
   outline: none;
   transition: border-color 200ms ease;
 }
-.jp-input:focus {
-  border-color: var(--accent-sakura);
-}
-.jp-input::placeholder {
-  color: var(--text-muted);
-}
-
-/* ---- MARQUEE ---- */
-.marquee-wrapper {
-  overflow: hidden;
-  position: relative;
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 24s linear infinite;
-}
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-/* ---- CURSOR BLINK ---- */
-.cursor-blink {
-  animation: blink 1s step-end infinite;
-}
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
-/* ---- TIMELINE ---- */
-.timeline-connector {
-  position: absolute;
-  left: 50%;
-  top: 0; bottom: 0;
-  width: 2px;
-  background: var(--border-strong);
-  transform: translateX(-50%);
-}
-.timeline-dot {
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  background: var(--accent-sakura);
-  border: 2px solid var(--bg-base);
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-}
-
-/* ---- SKILLS TABS ---- */
-.skill-tab {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 8px 0;
-  margin-right: 2rem;
-  cursor: pointer;
-  transition: color 200ms, border-color 200ms;
-}
-.skill-tab[data-active="true"] {
-  color: var(--accent-sakura);
-  border-bottom-color: var(--accent-sakura);
-}
-.skill-tab:hover {
-  color: var(--accent-sakura);
-}
-.skill-panel {
-  display: none;
-}
-.skill-panel[data-active="true"] {
-  display: grid;
-}
+.jp-input:focus { border-color: var(--accent-ink); }
+.jp-input::placeholder { color: var(--text-muted); opacity: 0.85; }
 
 /* ---- MOBILE MENU ---- */
 #mobile-menu {
@@ -280,13 +196,24 @@ html:not(.no-js) [data-aos].aos-animate {
   z-index: 100;
   display: none;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 2rem;
+  gap: 1.25rem;
+  padding-inline: var(--gutter);
 }
-#mobile-menu.open {
-  display: flex;
+#mobile-menu.open { display: flex; }
+
+/* ---- THE ONE AUTHORED MOMENT: hero settles in like ink on paper ---- */
+@keyframes jp-settle {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
 }
+@keyframes jp-draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.jp-settle { animation: jp-settle 1100ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
+.jp-draw   { transform-origin: left; animation: jp-draw 1400ms var(--ease-out) 350ms both; }
 
 /* ---- BLOG — WARM JAPANDI READING SPACE ---- */
 .jp-blog {
@@ -296,8 +223,8 @@ html:not(.no-js) [data-aos].aos-animate {
   --blog-card-hover:  #F4EEE5;
   --blog-text:        #3A3530;
   --blog-muted:       #6B645C;
-  --blog-accent:      #A67C5D;
-  --blog-accent-deep: #8F6A4F;
+  --blog-accent:      #8A5A3C;
+  --blog-accent-deep: #6E4630;
   --blog-accent-soft: #C19A7A;
   --blog-border:      #E0D8CC;
   --blog-pill-bg:     #E8E0D5;
@@ -316,10 +243,6 @@ html:not(.no-js) [data-aos].aos-animate {
   color: var(--blog-text);
 }
 
-.jp-blog .jp-label {
-  color: var(--blog-muted);
-}
-
 /* Titles — quiet serif, soft tracking */
 .blog-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
@@ -333,7 +256,7 @@ html:not(.no-js) [data-aos].aos-animate {
 
 .blog-intro {
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 15.5px;
   line-height: 1.8;
   color: var(--blog-muted);
@@ -399,7 +322,7 @@ html:not(.no-js) [data-aos].aos-animate {
 }
 .blog-card-desc {
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 14.5px;
   line-height: 1.75;
   color: var(--blog-muted);
@@ -462,7 +385,7 @@ html:not(.no-js) [data-aos].aos-animate {
 .blog-lede {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   font-size: 1.4rem;
   line-height: 1.55;
   letter-spacing: 0.012em;
@@ -472,7 +395,7 @@ html:not(.no-js) [data-aos].aos-animate {
 /* Reading prose — calm, generous */
 .blog-prose p {
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 1.0625rem;
   line-height: 1.8;
   letter-spacing: 0.006em;
@@ -487,7 +410,8 @@ html:not(.no-js) [data-aos].aos-animate {
 
 /* Cover gambar — dipakai di kartu index & hero post */
 .blog-cover {
-  margin: 0;
+  margin-top: 0;
+  margin-inline: 0;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--blog-border);
@@ -533,7 +457,7 @@ html:not(.no-js) [data-aos].aos-animate {
 .blog-hero figcaption,
 .blog-figure figcaption {
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 12.5px;
   line-height: 1.6;
   letter-spacing: 0.02em;
@@ -564,7 +488,7 @@ html:not(.no-js) [data-aos].aos-animate {
 }
 .blog-article-footer p {
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 14px;
   line-height: 1.7;
   color: var(--blog-muted);
@@ -582,15 +506,18 @@ html:not(.no-js) [data-aos].aos-animate {
   border-bottom-color: var(--blog-accent-deep);
 }
 
+
 :focus-visible {
-  outline: 3px solid var(--accent-sakura);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 4px;
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
