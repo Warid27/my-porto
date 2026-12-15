@@ -4,7 +4,7 @@ Where this portfolio is heading. Items are loosely ordered; nothing here is comm
 
 ## Done — Admin panel
 
-The admin is Sveltia CMS at `/admin`, a git-based editor: it commits `data/*.json` and project screenshots to `main`, and the existing GitHub Actions deploy rebuilds the site. Sign-in is a GitHub fine-grained token limited to this repository. It costs nothing and needs no backend.
+The admin is Sveltia CMS at admin-web.warid.web.id (its own Pages project), a git-based editor: it commits `data/*.json` and project screenshots to `main`, and the existing GitHub Actions deploy rebuilds the site. Sign-in is a GitHub fine-grained token limited to this repository. It costs nothing and needs no backend.
 
 If edits ever need to show up instantly, without a rebuild, the next step is a Pages Function with Cloudflare D1 or KV behind a password set by the owner, with the public pages reading that store at request time. Blog posts already work this way through `functions/api/blog.ts`.
 

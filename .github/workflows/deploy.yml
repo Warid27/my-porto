@@ -7,6 +7,9 @@ on:
 
 env:
   CLOUDFLARE_PROJECT: warid-portfolio
+  ADMIN_PROJECT: warid-admin
+  ADMIN_DOMAIN: admin-web.warid.web.id
+  ZONE_NAME: warid.web.id
 
 jobs:
   deploy:
@@ -55,3 +58,55 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy ./dist --project-name=${{ env.CLOUDFLARE_PROJECT }} --branch=main
+
+      # The admin panel (Sveltia CMS) is its own static site on its own Pages project and subdomain.
+      # It is deployed from outside the repo folder so wrangler does not pick up ./functions or wrangler.jsonc.
+      - name: Deploy admin panel
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          WRANGLER="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
+          if ! "$WRANGLER" pages project list | grep -qw "$ADMIN_PROJECT"; then
+            "$WRANGLER" pages project create "$ADMIN_PROJECT" --production-branch=main
+          fi
+          cp -r dist-admin "$RUNNER_TEMP/admin-site"
+          cd "$RUNNER_TEMP/admin-site"
+          "$WRANGLER" pages deploy . --project-name="$ADMIN_PROJECT" --branch=main --commit-dirty=true
+
+      - name: Connect admin subdomain
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          base="https://api.cloudflare.com/client/v4"
+
+          # 1. Attach the custom domain to the Pages project (once).
+          domains=$(api "$base/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$ADMIN_PROJECT/domains")
+          if echo "$domains" | jq -e --arg d "$ADMIN_DOMAIN" '.result[]? | select(.name == $d)' >/dev/null; then
+            echo "$ADMIN_DOMAIN is already attached to $ADMIN_PROJECT"
+          else
+            res=$(api -X POST "$base/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$ADMIN_PROJECT/domains" --data "{\"name\":\"$ADMIN_DOMAIN\"}")
+            if echo "$res" | jq -e '.success' >/dev/null; then echo "Attached $ADMIN_DOMAIN"; else
+              echo "::warning::Could not attach $ADMIN_DOMAIN: $(echo "$res" | jq -c '.errors')"; fi
+          fi
+
+          # 2. Point the subdomain at the project's pages.dev name with a proxied CNAME (once).
+          target=$(api "$base/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$ADMIN_PROJECT" | jq -r '.result.subdomain // empty')
+          target="${target:-$ADMIN_PROJECT.pages.dev}"
+          zone=$(api "$base/zones?name=$ZONE_NAME" | jq -r '.result[0].id // empty')
+          if [ -z "$zone" ]; then
+            echo "::warning::This API token cannot read the $ZONE_NAME zone. Add a CNAME $ADMIN_DOMAIN -> $target in the Cloudflare dashboard."
+            exit 0
+          fi
+          existing=$(api "$base/zones/$zone/dns_records?name=$ADMIN_DOMAIN" | jq -r '.result | length')
+          if [ "${existing:-0}" != "0" ]; then
+            echo "A DNS record for $ADMIN_DOMAIN already exists"
+          else
+            res=$(api -X POST "$base/zones/$zone/dns_records" --data "{\"type\":\"CNAME\",\"name\":\"$ADMIN_DOMAIN\",\"content\":\"$target\",\"proxied\":true}")
+            if echo "$res" | jq -e '.success' >/dev/null; then echo "Created CNAME $ADMIN_DOMAIN -> $target"; else
+              echo "::warning::Could not create the DNS record: $(echo "$res" | jq -c '.errors')"; fi
+          fi
