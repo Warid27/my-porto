@@ -1,0 +1,19 @@
+---
+import { Icon } from 'astro-icon/components';
+import skills from '../../data/skills.json';
+
+// Every tool once, in the order of the skills list. The band is decoration; the Skills section lists them for real.
+const seen = new Set<string>();
+const items = skills.categories.flatMap((c) => c.items).filter((item) => !seen.has(item.name) && seen.add(item.name));
+---
+<div class="jp-band" aria-hidden="true">
+  <div class="jp-band-track">
+    {[0, 1].map(() => (
+      <ul class="jp-band-set" role="list">
+        {items.map((item) => (
+          <li><Icon name={item.icon} class="w-5 h-5" /> {item.name}</li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>

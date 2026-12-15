@@ -10,8 +10,8 @@ Facts on the site come only from this repo, the owner's GitHub account (Warid27)
 | `projects.json` · CHAILLUBOT | Which part of the team site you built. |
 | `contact.json` · email | `warid@al-warid.web.id` sits on the older domain. Confirm it still receives mail. |
 | `timeline.json` | Month and end date of the PT Teknoreka Inovasi internship, and graduation year from SMKN 2 Kota Magelang. |
-| `blog.json` · "Dari Next.js ke Astro" | The post praises content collections validated by Zod, but this site reads posts from `data/blog.json`. Either migrate to content collections or reword that paragraph. |
-| `blog.json` | The intro still says the posts are placeholders. |
+| `blog.json` · picked posts | The home page shows three tech posts picked by slug. Change the picks, or switch to the newest posts, in the admin. The post with a vulgar word in its title is on the hide list. |
+| `projects.json` · Bandar Nusa, Arena Interaktif, Lentera, Streak, Saga Advisor, Pemiyos | Their repositories are private, so they show no code link. Add a `repo` if one becomes public. |
 | `src/assets/projects/` · NUI Hand Tracking | No screenshot yet. The capture browser had no webcam or WebGL, so the live page showed only an error. Add one from your own device as `nui.jpg` and set `"image": "nui.jpg"` in `projects.json`. |
 | `src/assets/projects/` · Pemiyos | The screenshot is the sign-in page, the only screen open without an account. A screenshot from inside the app would show it better. |
 | `src/assets/projects/` · Crossy Road Three.js | The character preview is empty because the capture browser had no WebGL. A screenshot from your device would show the 3D scene. |

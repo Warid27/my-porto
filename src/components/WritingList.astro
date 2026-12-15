@@ -1,0 +1,91 @@
+---
+import type { BlogCard } from '../lib/blog-core';
+import { blogConfig, formatPostDate } from '../lib/blog-data';
+
+interface Props {
+  cards: BlogCard[];
+  limit: number;
+  size?: 'home' | 'page';
+  mode?: 'config' | 'latest';
+}
+const { cards, limit, size = 'home', mode = 'config' } = Astro.props;
+---
+<ol class={`jp-rows jp-writing jp-writing--${size}`} role="list" data-writing-list data-limit={limit} data-mode={mode} data-blog-url={blogConfig.blogUrl}>
+  {cards.slice(0, limit).map((post) => (
+    <li class="jp-writing-row" data-reveal="rise">
+      <p class="jp-meta">
+        {post.date && <time datetime={post.date}>{formatPostDate(post.date)}</time>}
+        {post.minutes > 0 && <> · {post.minutes} min read</>}
+      </p>
+      <div>
+        <h3 class="jp-writing-title">
+          <a href={post.url} target="_blank" rel="noopener" class="jp-card-link" lang="id">{post.title}<span class="sr-only"> (opens the blog in a new tab)</span></a>
+        </h3>
+        {post.excerpt && <p class="mt-2 text-[var(--text-secondary)] max-w-[62ch]" lang="id">{post.excerpt}</p>}
+      </div>
+      <span class="jp-writing-arrow" aria-hidden="true">↗</span>
+    </li>
+  ))}
+</ol>
+
+<script>
+  // The HTML already holds the posts as they were at deploy. This asks the site's own
+  // /api/blog for the current list, so a new post shows up without a rebuild.
+  type Card = { slug: string; title: string; date: string; excerpt: string; minutes: number; url: string };
+  const fmt = (iso: string) => {
+    const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+    return Number.isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  };
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-writing-list]').forEach(async (list) => {
+    const limit = Number(list.dataset.limit) || 3;
+    const base = list.dataset.blogUrl ?? '';
+    try {
+      const res = await fetch(`/api/blog?limit=${limit}&mode=${list.dataset.mode === 'latest' ? 'latest' : 'config'}`, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const data = (await res.json()) as { posts?: Card[]; live?: boolean };
+      const posts = (data.posts ?? []).filter((p) => p && typeof p.url === 'string' && p.url.startsWith(`${base}/`));
+      if (!data.live || posts.length === 0) return;
+      const current = Array.from(list.querySelectorAll('a')).map((a) => a.getAttribute('href')).join('|');
+      if (current === posts.map((p) => p.url).join('|')) return;
+
+      list.replaceChildren(...posts.slice(0, limit).map((post) => {
+        const li = el('li', 'jp-writing-row is-in');
+        const meta = el('p', 'jp-meta');
+        if (post.date) {
+          const time = el('time', '', fmt(post.date));
+          time.setAttribute('datetime', post.date);
+          meta.append(time);
+        }
+        if (post.minutes > 0) meta.append(` · ${post.minutes} min read`);
+        const body = el('div');
+        const h3 = el('h3', 'jp-writing-title');
+        const a = el('a', 'jp-card-link', post.title);
+        a.href = post.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.lang = 'id';
+        a.append(el('span', 'sr-only', ' (opens the blog in a new tab)'));
+        h3.append(a);
+        body.append(h3);
+        if (post.excerpt) {
+          const p = el('p', 'mt-2 text-[var(--text-secondary)] max-w-[62ch]', post.excerpt);
+          p.lang = 'id';
+          body.append(p);
+        }
+        const arrow = el('span', 'jp-writing-arrow', '↗');
+        arrow.setAttribute('aria-hidden', 'true');
+        li.append(meta, body, arrow);
+        return li;
+      }));
+    } catch {
+      // Keep what was rendered at deploy.
+    }
+  });
+</script>

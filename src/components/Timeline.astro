@@ -3,10 +3,10 @@ import timeline from '../../data/timeline.json';
 ---
 <section id="timeline" class="jp-section">
   <div class="jp-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
-    <h2 class="jp-heading lg:col-span-4">{timeline.heading}</h2>
+    <h2 class="jp-heading lg:col-span-4" data-reveal="rise">{timeline.heading}</h2>
     <ol class="lg:col-span-8 jp-rows">
       {timeline.entries.map(entry => (
-        <li class="py-7 grid grid-cols-[4.5rem_1fr] sm:grid-cols-[7rem_1fr] gap-x-6">
+        <li data-reveal="line" class="py-7 grid grid-cols-[4.5rem_1fr] sm:grid-cols-[7rem_1fr] gap-x-6">
           <p class="jp-meta pt-1">{entry.year}{entry.end && <> to {entry.end}</>}</p>
           <div>
             <h3 class="font-display text-[1.625rem] font-semibold leading-tight text-[var(--text-primary)]">{entry.title}</h3>

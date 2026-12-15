@@ -1,8 +1,17 @@
 ---
 import hero from '../../data/hero.json';
+import projectsData from '../../data/projects.json';
+
 const [first, ...rest] = hero.name.split(' ');
+const projects = projectsData.projects as { url?: string; category: string }[];
+const stats = [
+  { value: projects.length, label: 'projects on this page' },
+  { value: projects.filter((p) => p.category === 'game' && p.url).length, label: 'games you can play now' },
+  { value: new Date().getFullYear() - (hero.codingSince ?? 2022), label: 'years writing code' },
+];
 ---
-<section id="home" class="relative min-h-[92svh] flex items-end pt-28 pb-[clamp(3rem,7vw,6rem)]">
+<section id="home" class="relative min-h-[92svh] flex items-end pt-28 pb-[clamp(3rem,7vw,6rem)] ">
+
   <div class="jp-wrap w-full">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-end">
       <div class="lg:col-span-8">
@@ -23,14 +32,63 @@ const [first, ...rest] = hero.name.split(' ');
         </div>
       </div>
 
-      <dl class="lg:col-span-4 jp-rows jp-settle" style="--i:5">
-        {hero.facts.map(fact => (
-          <div class="py-4 grid grid-cols-[6.5rem_1fr] gap-4">
-            <dt class="jp-meta pt-0.5">{fact.label}</dt>
-            <dd class="text-[0.9375rem] text-[var(--text-primary)]">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div class="lg:col-span-4 jp-settle" style="--i:5">
+        {/* An ink circle, drawn once on load. It leans a little toward a mouse pointer. */}
+        <svg class="jp-enso" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-parallax>
+          <path pathLength="1" d="M318 92c-34-38-92-58-148-46C94 62 44 128 52 206c8 82 80 140 160 136 86-4 146-76 138-158-3-30-14-56-32-78" />
+        </svg>
+        <dl class="jp-rows">
+          {hero.facts.map(fact => (
+            <div class="py-4 grid grid-cols-[6.5rem_1fr] gap-4">
+              <dt class="jp-meta pt-0.5">{fact.label}</dt>
+              <dd class="text-[0.9375rem] text-[var(--text-primary)]">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul class="jp-stats mt-8" role="list">
+          {stats.map((s) => (
+            <li>
+              <span class="jp-stat-value" data-count={s.value}>{s.value}</span>
+              <span class="jp-stat-label">{s.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Count the hero numbers up once. The real number is in the HTML, so nothing is lost without script.
+  if (!calm) {
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((node, i) => {
+      const target = Number(node.dataset.count) || 0;
+      const start = performance.now() + 700 + i * 140;
+      const duration = 1100;
+      node.textContent = '0';
+      const tick = (now: number) => {
+        const t = Math.min(Math.max((now - start) / duration, 0), 1);
+        node.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // The ink circle leans toward the pointer, a few pixels at most.
+  const enso = document.querySelector<SVGElement>('[data-parallax]');
+  if (enso && !calm && window.matchMedia('(pointer: fine)').matches) {
+    let frame = 0;
+    window.addEventListener('pointermove', (event) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const x = (event.clientX / window.innerWidth - 0.5) * 18;
+        const y = (event.clientY / window.innerHeight - 0.5) * 14;
+        enso.style.setProperty('--px', `${x.toFixed(1)}px`);
+        enso.style.setProperty('--py', `${y.toFixed(1)}px`);
+      });
+    }, { passive: true });
+  }
+</script>

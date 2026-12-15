@@ -1,107 +1,287 @@
 {
-  "heading": "Selected projects",
-  "subtext": "Every project here is online. Open one and try it.",
+  "heading": "Selected work",
+  "subtext": "Games you can play in a tab, apps people use, and small tools that run on the free tier. Every live link here works today.",
+  "moreHeading": "More to open",
+  "archiveHeading": "Everything else",
+  "archiveIntro": "Tools, APIs and school projects. Most of them link to their code.",
+  "filters": [
+    { "id": "all", "label": "All" },
+    { "id": "game", "label": "Games" },
+    { "id": "web", "label": "Web apps" },
+    { "id": "tool", "label": "Tools and APIs" },
+    { "id": "experiment", "label": "Experiments" },
+    { "id": "school", "label": "School work" }
+  ],
   "projects": [
+    {
+      "name": "Kaboo",
+      "url": "https://kaboo.warid.web.id/",
+      "repo": "https://github.com/Warid27/kaboo-fe",
+      "category": "game",
+      "tier": "featured",
+      "year": "2026",
+      "tags": ["Next.js 16", "Zustand", "Hono on Workers"],
+      "badge": "Play against bots or friends",
+      "description": "A card game of memory and nerve. Play one to seven bots in the browser, or open an online room and play friends in real time over WebSockets. Installable as a PWA, so single player works offline.",
+      "image": "kaboo.webp",
+      "imageAlt": "Kaboo table with face-down cards around three bots and the player"
+    },
+    {
+      "name": "Bandar Nusa",
+      "url": "https://monopoli.warid.web.id/",
+      "category": "game",
+      "tier": "featured",
+      "year": "2026",
+      "tags": ["3D", "TypeScript", "Multiplayer"],
+      "description": "A 3D property board game set on tropical islands. Play bots, pass one device around, or play online.",
+      "image": "bandar-nusa.webp",
+      "imageAlt": "A 3D board on a sandy island with palm trees, dice and small houses on the property tiles"
+    },
+    {
+      "name": "Lentera LMS",
+      "url": "https://lentera-lms.vercel.app/",
+      "category": "web",
+      "tier": "featured",
+      "year": "2026",
+      "tags": ["LMS", "Mobile first", "Prototype"],
+      "description": "A learning platform for Paket C programmes at PKBM community schools. Separate apps for students, teachers and admins, built for cheap Android phones and weak signal. Each app has a demo you can open.",
+      "image": "lentera-lms.jpg",
+      "imageAlt": "Lentera LMS home page with the headline Belajar Paket C dari kelas, rumah, atau sela kerja next to two phone screens"
+    },
     {
       "name": "Pemiyos",
       "url": "https://pemiyos.netlify.app/",
-      "tags": [
-        "Web app",
-        "Full-stack",
-        "Team project"
-      ],
-      "featured": true,
+      "category": "web",
+      "tier": "featured",
+      "tags": ["Web app", "Full-stack", "Team project"],
       "badge": "My biggest contribution",
       "description": "A collaborative web app and my most significant contribution so far, with work across the whole stack.",
-      "todo": "Owner: describe what Pemiyos does, who it is for, and which parts you built. The live page could not be read to fill this in.",
+      "todo": "Owner: describe what Pemiyos does, who it is for, and which parts you built.",
       "image": "pemiyos.jpg",
       "imageAlt": "Pemiyos sign-in page with the heading Masuk Sekarang and username and password fields",
       "video": "pemiyos.mp4"
     },
     {
-      "name": "NUI Hand Tracking",
-      "url": "https://try-nui.al-warid.web.id/",
-      "repo": "https://github.com/Warid27/try-nui",
-      "tags": [
-        "Three.js",
-        "MediaPipe",
-        "Experiment"
-      ],
-      "description": "Move a particle system with your hands through the webcam. An open palm attracts, a fist repels, a pinch freezes. Hand tracking by MediaPipe, particles in Three.js, no framework.",
-      "imageNote": "Runs on your webcam, so it is best seen live.",
-      "todo": "Owner: add a screenshot taken on your own device (the capture browser had no WebGL)."
+      "name": "Arena Interaktif",
+      "url": "https://interaktif.warid.web.id/",
+      "category": "game",
+      "tier": "card",
+      "year": "2026",
+      "tags": ["Classroom", "Two players"],
+      "description": "Two-player, one-screen classroom games. Answer right to pull the rope your way.",
+      "image": "arena-interaktif.webp",
+      "imageAlt": "Arena Interaktif menu with two games, Duel Nusantara and Duel Matematika"
     },
     {
       "name": "Saga Advisor",
       "url": "https://saga-advisor.vercel.app/",
-      "repo": "https://github.com/Warid27/saga-advisor-frontend",
-      "tags": [
-        "Next.js",
-        "Travel",
-        "Prototype"
-      ],
-      "description": "Frontend of a travel platform prototype for trips to Saudi Arabia: Umrah and Hajj packages, hotels, flights, open trips and destinations, written in Indonesian.",
+      "category": "web",
+      "tier": "card",
+      "year": "2025",
+      "tags": ["Next.js", "Travel"],
+      "description": "Frontend of a travel platform prototype for Umrah and Hajj packages, hotels, flights and open trips to Saudi Arabia.",
       "todo": "Owner: confirm your role and that the frontend is built with Next.js.",
       "image": "saga-advisor.jpg",
-      "imageAlt": "Saga Advisor home page with the headline Jelajahi Indahnya Arab Saudi and a search bar for hotels, restaurants and flights",
+      "imageAlt": "Saga Advisor home page with the headline Jelajahi Indahnya Arab Saudi",
       "video": "saga-advisor.mp4"
     },
     {
       "name": "Crossy Road Three.js",
       "url": "https://crossy-road-threejs-next.vercel.app/",
       "repo": "https://github.com/Warid27/crossy-road-threejs",
-      "tags": [
-        "Three.js",
-        "Next.js",
-        "3D game"
-      ],
-      "description": "A 3D browser take on the Crossy Road idea, built with Three.js and Next.js. Pick a character and hop across the road, with collision detection and a score counter.",
+      "category": "game",
+      "tier": "card",
+      "year": "2025",
+      "tags": ["Three.js", "Next.js"],
+      "description": "Pick a character and hop across the road in 3D, with collision detection and a score counter.",
       "image": "crossy-road.jpg",
-      "imageAlt": "Crossy Road start screen on a blue to purple gradient with a character picker and a green Play button"
+      "imageAlt": "Crossy Road start screen with a character picker and a green Play button"
     },
     {
       "name": "BOOMSMEA",
       "url": "https://lks-2025-warid.vercel.app/",
       "repo": "https://github.com/Warid27/lks-2025-warid",
-      "tags": [
-        "Browser game",
-        "LKS 2025",
-        "Competition"
-      ],
-      "description": "A bomb game made for LKS 2025, the vocational skills competition. Three difficulty levels, a timer, and counters for walls destroyed and enemies defeated.",
-      "todo": "Owner: confirm the LKS level (regional, provincial or national) and the stack. GitHub lists the repo as mostly PHP, while the old site said pure HTML, CSS and JS.",
+      "category": "game",
+      "tier": "card",
+      "year": "2025",
+      "tags": ["LKS 2025", "Browser game"],
+      "description": "A bomb game made for LKS 2025, the vocational skills competition. Three levels, a timer, and walls to blow up.",
+      "todo": "Owner: confirm the LKS level and the stack.",
       "image": "boomsmea.jpg",
-      "imageAlt": "BOOMSMEA start screen with skeleton, brick wall and dog sprites above username and level fields",
+      "imageAlt": "BOOMSMEA start screen with skeleton, brick wall and dog sprites",
       "video": "boomsmea.mp4"
     },
     {
       "name": "Shooter",
       "url": "https://latihan-lks.vercel.app/",
       "repo": "https://github.com/Warid27/latihan-lks",
-      "tags": [
-        "Browser game",
-        "JavaScript",
-        "LKS practice"
-      ],
-      "description": "A target-shooting game built as LKS practice. Enter a name, pick a difficulty, score as much as you can in 30 seconds, then check the leaderboard of recent matches.",
+      "category": "game",
+      "tier": "card",
+      "tags": ["JavaScript", "LKS practice"],
+      "description": "Hit as many targets as you can in 30 seconds, then check the leaderboard.",
       "image": "shooter.jpg",
-      "imageAlt": "Shooter start screen with the game logo, two guns and three targets to pick from",
+      "imageAlt": "Shooter start screen with the game logo, two guns and three targets",
       "video": "shooter.mp4"
     },
     {
       "name": "CHAILLUBOT",
       "url": "https://chaillubot.vercel.app/",
       "repo": "https://github.com/Warid27/CHAILLUBOT",
-      "tags": [
-        "Education",
-        "AI tools",
-        "Team project"
-      ],
-      "description": "A site by a team from SMKN 2 Magelang that introduces AI tools such as ChatGPT, Suno and QuillBot to students and teachers, with simple tutorials.",
+      "category": "web",
+      "tier": "card",
+      "tags": ["Education", "Team project"],
+      "description": "A team site from SMKN 2 Magelang that introduces AI tools such as ChatGPT, Suno and QuillBot to students and teachers.",
       "todo": "Owner: add which part of the site you built.",
       "image": "chaillubot.jpg",
-      "imageAlt": "CHAILLUBOT home page with the headline Tren Populer: Kehebatan AI Terkini and a row of AI tool logos",
+      "imageAlt": "CHAILLUBOT home page with a row of AI tool logos",
       "video": "chaillubot.mp4"
+    },
+    {
+      "name": "NUI Hand Tracking",
+      "url": "https://try-nui.al-warid.web.id/",
+      "repo": "https://github.com/Warid27/try-nui",
+      "category": "experiment",
+      "tier": "card",
+      "year": "2026",
+      "tags": ["MediaPipe", "Three.js"],
+      "description": "Steer a particle system with your hands through the webcam. An open palm attracts, a fist repels, a pinch freezes.",
+      "imageNote": "Runs on your webcam, so it is best seen live."
+    },
+    {
+      "name": "Streak",
+      "url": "https://streak.warid.web.id/",
+      "category": "web",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["PWA"],
+      "description": "A daily photo habit app. One picture a day keeps the streak alive."
+    },
+    {
+      "name": "Blog automation",
+      "url": "https://blog.warid.web.id/",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["Workers", "Workflows", "D1", "Workers AI"],
+      "description": "The engine behind my blog: a Hono API on D1 and a Cloudflare Workflow that researches, drafts and publishes posts."
+    },
+    {
+      "name": "duit-tracker",
+      "url": "https://duit-tracker.warid27.workers.dev/",
+      "repo": "https://github.com/Warid27/duit-tracker",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["Hono", "D1", "React", "PWA"],
+      "description": "Personal cash book with wallets, budgets, recurring transactions and CSV export."
+    },
+    {
+      "name": "free-cloudflare-email",
+      "repo": "https://github.com/Warid27/free-cloudflare-email",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["Workers", "D1", "Email Routing"],
+      "description": "Custom-domain inboxes with a web UI and an admin panel, for $0 a month."
+    },
+    {
+      "name": "KaizenLife",
+      "repo": "https://github.com/Warid27/kaizen-life",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["Astro", "Bun", "Hono", "Drizzle"],
+      "description": "One dashboard for calendar, todos and habits, made for working students."
+    },
+    {
+      "name": "my-pdt",
+      "repo": "https://github.com/Warid27/my-pdt",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["Bun", "Pages Functions", "Telegram"],
+      "description": "A Telegram bot on Cloudflare Pages Functions that talks to OpenAI- and Anthropic-compatible APIs."
+    },
+    {
+      "name": "yt-downloader",
+      "repo": "https://github.com/Warid27/yt-downloader",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["C++", "Win32", "yt-dlp"],
+      "description": "Batch YouTube downloader with a small Win32 GUI on top of yt-dlp and ffmpeg."
+    },
+    {
+      "name": "profira-be",
+      "repo": "https://github.com/Warid27/profira-be",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2025",
+      "tags": ["NestJS", "Prisma", "PostgreSQL"],
+      "description": "Auth API with JWT refresh tokens, roles and permissions."
+    },
+    {
+      "name": "Room booking",
+      "repo": "https://github.com/Warid27/kaizen-booking-app",
+      "category": "web",
+      "tier": "archive",
+      "year": "2025",
+      "tags": ["Laravel 12", "Alpine.js", "Tailwind"],
+      "description": "Book meeting rooms, with a Laravel API consumed from Blade and Alpine."
+    },
+    {
+      "name": "Todo app",
+      "repo": "https://github.com/Warid27/todo-app",
+      "category": "web",
+      "tier": "archive",
+      "year": "2025",
+      "tags": ["SvelteKit", "Prisma"],
+      "description": "Team projects and tasks on a kanban board, with owner, manager, developer and QA roles."
+    },
+    {
+      "name": "Crack Tools",
+      "repo": "https://github.com/Warid27/cyber-sec-tools",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2025",
+      "tags": ["Python", "CTF"],
+      "description": "Menu-driven toolkit for identifying hashes, ciphers and encodings, for CTF practice."
+    },
+    {
+      "name": "MouseMacro",
+      "repo": "https://github.com/Warid27/mousemacro",
+      "category": "tool",
+      "tier": "archive",
+      "year": "2025",
+      "tags": ["Python", "pynput"],
+      "description": "Record mouse moves and clicks with a hotkey and play them back."
+    },
+    {
+      "name": "eNilai",
+      "repo": "https://github.com/Warid27/eNilai",
+      "category": "school",
+      "tier": "archive",
+      "year": "2025",
+      "tags": ["PHP", "MySQL", "MVC"],
+      "description": "Grade management for a school, with roles for admins, teachers and students."
+    },
+    {
+      "name": "MyTicket",
+      "repo": "https://github.com/Warid27/my-ticket",
+      "category": "school",
+      "tier": "archive",
+      "year": "2026",
+      "tags": ["PHP", "MySQL"],
+      "description": "Event ticketing with vouchers, QR tickets and check-in."
+    },
+    {
+      "name": "WaridNews",
+      "repo": "https://github.com/Warid27/WaridNews",
+      "category": "school",
+      "tier": "archive",
+      "year": "2024",
+      "tags": ["PHP", "MySQLi"],
+      "description": "A news site with four roles, a rich text editor, and light and dark mode. My first full CRUD app."
     }
   ]
 }

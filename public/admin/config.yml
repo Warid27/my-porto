@@ -1,0 +1,227 @@
+# Admin for warid.web.id, served at /admin. Every save is a commit to data/*.json on main,
+# and the GitHub Actions deploy rebuilds the site in a minute or two. No server, no database.
+# Sign in with a GitHub fine-grained token that can read and write Contents on Warid27/my-porto only.
+
+backend:
+  name: github
+  repo: Warid27/my-porto
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    update: "content: update {{slug}} from the admin"
+    uploadMedia: "content: add image {{path}} from the admin"
+    deleteMedia: "content: remove image {{path}} from the admin"
+
+app_title: warid.web.id admin
+site_url: https://warid.web.id
+media_folder: src/assets/projects
+public_folder: /projects
+
+collections:
+  - name: content
+    label: Site content
+    editor:
+      preview: false
+    files:
+      - name: hero
+        label: Hero (top of the page)
+        file: data/hero.json
+        format: json
+        fields:
+          - { name: name, label: Full name, widget: string }
+          - { name: role, label: Role line, widget: string }
+          - { name: statement, label: Statement, widget: text }
+          - { name: body, label: Short intro, widget: text }
+          - { name: codingSince, label: Year you started coding, widget: number, value_type: int, hint: Used for the years counter in the hero. }
+          - name: cta
+            label: Buttons
+            widget: list
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: href, label: Link, widget: string }
+              - { name: style, label: Style, widget: select, options: [primary, link] }
+              - { name: external, label: Opens another site, widget: boolean, required: false }
+          - name: facts
+            label: Facts beside the name
+            widget: list
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: value, label: Value, widget: string }
+
+      - name: about
+        label: About
+        file: data/about.json
+        format: json
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - { name: paragraphs, label: Paragraphs, widget: list, field: { name: paragraph, label: Paragraph, widget: text } }
+          - { name: interestsLabel, label: Interests label, widget: string }
+          - { name: interests, label: Interests, widget: list }
+
+      - name: skills
+        label: Skills
+        file: data/skills.json
+        format: json
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - { name: intro, label: Intro, widget: text }
+          - name: categories
+            label: Groups
+            widget: list
+            fields:
+              - { name: id, label: ID, widget: string }
+              - { name: label, label: Name, widget: string }
+              - name: items
+                label: Tools
+                widget: list
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: icon, label: Icon, widget: string, hint: "An icon name from the simple-icons or lucide sets, for example simple-icons:react. A name that does not exist stops the deploy." }
+
+      - name: timeline
+        label: Work and school
+        file: data/timeline.json
+        format: json
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - name: entries
+            label: Entries
+            widget: list
+            fields:
+              - { name: year, label: Start year, widget: string }
+              - { name: end, label: End (year or now), widget: string, required: false }
+              - { name: kind, label: Kind, widget: string, hint: "For example Work, Internship or School" }
+              - { name: title, label: Place, widget: string }
+              - { name: role, label: Role, widget: string }
+              - { name: description, label: Description, widget: text }
+
+      - name: projects
+        label: Projects
+        file: data/projects.json
+        format: json
+        fields:
+          - { name: heading, label: Section heading, widget: string }
+          - { name: subtext, label: Section intro, widget: text }
+          - { name: moreHeading, label: Heading above the cards, widget: string }
+          - { name: archiveHeading, label: Heading above the archive list, widget: string }
+          - { name: archiveIntro, label: Archive intro, widget: text }
+          - name: filters
+            label: Filter buttons
+            widget: list
+            hint: "The id must match a project's kind. Keep the first one as all."
+            fields:
+              - { name: id, label: ID, widget: string }
+              - { name: label, label: Label, widget: string }
+          - name: projects
+            label: Projects
+            widget: list
+            summary: "{{name}} · {{tier}} · {{category}}"
+            collapsed: true
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: tier, label: Where it shows, widget: select, default: card, options: [{ label: "Large row at the top", value: featured }, { label: "Card with a picture", value: card }, { label: "Line in the archive list", value: archive }] }
+              - { name: category, label: Kind, widget: select, default: web, options: [{ label: Game, value: game }, { label: Web app, value: web }, { label: Tool or API, value: tool }, { label: Experiment, value: experiment }, { label: School work, value: school }] }
+              - { name: year, label: Year, widget: string, required: false }
+              - { name: url, label: Live link, widget: string, required: false }
+              - { name: repo, label: Code link, widget: string, required: false, hint: Leave empty for a private repository. }
+              - { name: tags, label: Tags, widget: list }
+              - { name: badge, label: Short highlight, widget: string, required: false }
+              - { name: description, label: Description, widget: text }
+              - { name: image, label: Screenshot, widget: image, required: false, choose_url: false, hint: "16:10 works best, at least 1280 by 800." }
+              - { name: imageAlt, label: Screenshot description, widget: string, required: false }
+              - { name: imageNote, label: Text shown when there is no screenshot, widget: string, required: false }
+              - { name: video, label: Preview video file, widget: string, required: false, hint: "A file in public/videos, for example kaboo.mp4" }
+              - { name: todo, label: Note to self (not shown on the site), widget: text, required: false }
+
+      - name: blog
+        label: Blog on the home page
+        file: data/blog.json
+        format: json
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - { name: body, label: Intro, widget: text }
+          - { name: blogUrl, label: Blog address, widget: string }
+          - { name: apiUrl, label: Blog API address, widget: string }
+          - { name: mode, label: Which posts the home page shows, widget: select, options: [{ label: "The posts I pick below", value: pick }, { label: "The newest posts", value: latest }] }
+          - { name: pick, label: "Picked posts, by slug, in order", widget: list, required: false, hint: "The slug is the last part of the post address on blog.warid.web.id" }
+          - { name: hide, label: "Posts never shown here, by slug", widget: list, required: false }
+          - { name: homeLimit, label: Posts on the home page, widget: number, value_type: int, min: 1, max: 6 }
+          - { name: pageLimit, label: Posts on the /blog page, widget: number, value_type: int, min: 3, max: 50 }
+          - name: fallback
+            label: Shown if the blog cannot be reached during a deploy
+            widget: list
+            fields:
+              - { name: slug, label: Slug, widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: date, label: Date (YYYY-MM-DD), widget: string }
+
+      - name: contact
+        label: Contact
+        file: data/contact.json
+        format: json
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - { name: body, label: Intro, widget: text }
+          - { name: email, label: Email shown on the page, widget: string }
+          - name: form
+            label: Form
+            widget: object
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: buttonLabel, label: Button label, widget: string }
+              - { name: toastMessage, label: Message after sending, widget: string }
+              - name: fields
+                label: Fields
+                widget: list
+                fields:
+                  - { name: id, label: ID, widget: string, hint: "Keep name, email, subject and message; the server expects them." }
+                  - { name: label, label: Label, widget: string }
+                  - { name: type, label: Type, widget: select, options: [text, email, textarea] }
+                  - { name: placeholder, label: Placeholder, widget: string, required: false }
+                  - { name: halfWidth, label: Half width, widget: boolean, required: false }
+                  - { name: rows, label: Rows, widget: number, value_type: int, required: false }
+
+      - name: site
+        label: Site settings and links
+        file: data/site.json
+        format: json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: shortName, label: Name in the top bar, widget: string }
+          - { name: firstName, label: First name, widget: string }
+          - { name: lastName, label: Last name, widget: string }
+          - { name: domain, label: Site address, widget: string }
+          - { name: title, label: Page title, widget: string }
+          - { name: description, label: Search description, widget: text }
+          - { name: locale, label: Language code, widget: string }
+          - name: nav
+            label: Top menu
+            widget: list
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: href, label: Link, widget: string }
+          - name: cta
+            label: Top bar button
+            widget: object
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: href, label: Link, widget: string }
+          - name: footer
+            label: Footer
+            widget: object
+            fields:
+              - { name: copyright, label: Copyright line, widget: string }
+              - name: nav
+                label: Footer links
+                widget: list
+                fields:
+                  - { name: label, label: Label, widget: string }
+                  - { name: href, label: Link, widget: string }
+          - name: social
+            label: Social links
+            widget: list
+            fields:
+              - { name: platform, label: Platform, widget: string }
+              - { name: url, label: Link, widget: string }
+              - { name: handle, label: Handle, widget: string }
+              - { name: icon, label: Icon, widget: string }
