@@ -63,6 +63,9 @@ const pageTitle = title === site.title ? title : `${title} — ${site.firstName}
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="theme-color" content="#F5EFE6" />
 
+  {/* Scroll reveals hide content only when script runs and the visitor allows motion. */}
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -90,5 +93,35 @@ const pageTitle = title === site.title ? title : `${title} — ${site.firstName}
 </head>
 <body class={bodyClass}>
   <slot />
+  <script>
+    // Things ease in as they reach the screen, a few at a time, each kind in its own way (see global.css).
+    const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (document.documentElement.classList.contains('motion-ok') && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        let n = 0;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          el.style.setProperty('--d', `${Math.min(n++, 5) * 90}ms`);
+          el.classList.add('is-in');
+          io.unobserve(el);
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+      targets.forEach((el) => io.observe(el));
+    } else {
+      targets.forEach((el) => el.classList.add('is-in'));
+    }
+
+    // Cards catch a soft light under a mouse pointer.
+    if (matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+        card.addEventListener('pointermove', (event) => {
+          const box = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+          card.style.setProperty('--my', `${event.clientY - box.top}px`);
+        });
+      });
+    }
+  </script>
 </body>
 </html>

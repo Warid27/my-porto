@@ -1,18 +1,20 @@
 ---
 import { Icon } from 'astro-icon/components';
 import site from '../../data/site.json';
+const here = (href: string) => (!href.includes('#') && Astro.url.pathname.startsWith(href) ? 'page' : undefined);
 ---
 <nav id="navbar" aria-label="Primary navigation" class="fixed top-0 left-0 w-full z-50 h-16 transition-colors duration-300" style="background: rgba(245,239,230,0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
   <div class="jp-wrap h-full flex items-center justify-between">
     <a href="/#home" class="font-display font-semibold text-[1.375rem] text-[var(--text-primary)] no-underline">{site.shortName}<span aria-hidden="true" class="jp-accent">.</span></a>
     <div class="hidden lg:flex items-center gap-8">
-      {site.nav.map(link => <a href={link.href} class="jp-nav-link text-[0.9375rem] text-[var(--text-secondary)]">{link.label}</a>)}
+      {site.nav.map(link => <a href={link.href} aria-current={here(link.href)} class="jp-nav-link text-[0.9375rem] text-[var(--text-secondary)]">{link.label}</a>)}
       <a href={site.cta.href} class="jp-btn-primary" style="padding: 0.5rem 1.125rem;">{site.cta.label}</a>
     </div>
     <button id="hamburger" class="lg:hidden flex flex-col gap-[5px] bg-transparent border-none cursor-pointer p-3 -mr-3" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
       <span aria-hidden="true" class="block w-6 h-[1.5px] bg-[var(--text-primary)]"></span><span aria-hidden="true" class="block w-6 h-[1.5px] bg-[var(--text-primary)]"></span><span aria-hidden="true" class="block w-4 h-[1.5px] bg-[var(--text-primary)] ml-auto"></span>
     </button>
   </div>
+  <span class="jp-progress" aria-hidden="true"></span>
 </nav>
 <div id="mobile-menu" aria-hidden="true" aria-label="Mobile navigation">
   <button id="menu-close" class="absolute top-3 right-[var(--gutter)] text-[var(--text-secondary)] bg-transparent border-none cursor-pointer p-3 -mr-3" aria-label="Close menu"><Icon name="lucide:x" aria-hidden="true" class="w-6 h-6" /></button>
@@ -26,5 +28,38 @@ import site from '../../data/site.json';
   const setMenu = (open: boolean) => { mobileMenu?.classList.toggle('open', open); mobileMenu?.setAttribute('aria-hidden', String(!open)); hamburger?.setAttribute('aria-expanded', String(open)); hamburger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); document.body.style.overflow = open ? 'hidden' : ''; if (open) closeBtn?.focus(); else hamburger?.focus(); };
   const onScroll = () => { if (nav) nav.style.boxShadow = window.scrollY > 24 ? '0 1px 0 rgba(44,36,32,0.12)' : 'none'; };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // A hairline under the bar shows how far down the page you are, and the link for the section on screen is marked.
+  const progress = nav?.querySelector<HTMLElement>('.jp-progress');
+  const setProgress = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress?.style.setProperty('--p', String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
+  };
+  window.addEventListener('scroll', setProgress, { passive: true });
+  window.addEventListener('resize', setProgress, { passive: true });
+  setProgress();
+
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#navbar .jp-nav-link, #mobile-menu a'));
+  const sections = Array.from(new Set(links.map((a) => a.hash.slice(1)).filter(Boolean)))
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el));
+  if (sections.length) {
+    const visible = new Map<string, number>();
+    const mark = () => {
+      const [active] = [...visible.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+      links.forEach((a) => {
+        if (a.hash && a.hash.slice(1) === active) a.setAttribute('aria-current', 'location');
+        else if (a.hash) a.removeAttribute('aria-current');
+      });
+    };
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+        else visible.delete(entry.target.id);
+      });
+      mark();
+    }, { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.25, 0.5, 1] });
+    sections.forEach((section) => spy.observe(section));
+  }
   hamburger?.addEventListener('click', () => setMenu(true)); closeBtn?.addEventListener('click', () => setMenu(false)); mobileMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false))); document.addEventListener('keydown', event => { if (event.key === 'Escape' && mobileMenu?.classList.contains('open')) setMenu(false); });
 </script>

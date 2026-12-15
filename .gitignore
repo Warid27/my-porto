@@ -39,3 +39,6 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 
 /specs
+# Sveltia CMS build, copied from node_modules by scripts/copy-cms.mjs
+public/admin/sveltia-cms.js
+public/admin/chunks/

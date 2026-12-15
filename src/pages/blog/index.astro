@@ -2,48 +2,30 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import BlogCover from '../../components/BlogCover.astro';
-import blog from '../../../data/blog.json';
+import WritingList from '../../components/WritingList.astro';
+import { blogConfig, buildTimeCards } from '../../lib/blog-data';
 
-const posts = [...blog.posts].sort((a, b) => +new Date(b.pubDate) - +new Date(a.pubDate));
+const { cards } = await buildTimeCards('latest');
+const limit = blogConfig.pageLimit ?? 12;
 const domain = Astro.site?.toString().replace(/\/$/, '') ?? '';
 const breadcrumbs = [
   { name: 'Home', url: `${domain}/` },
   { name: 'Blog', url: `${domain}/blog/` },
 ];
 ---
-<Layout
-  title="Blog"
-  description={blog.body}
-  breadcrumbs={breadcrumbs}
-  bodyClass="jp-blog"
-  lang="id"
->
+<Layout title="Blog" description={blogConfig.body} breadcrumbs={breadcrumbs}>
   <Navbar />
-  <main class="pt-[clamp(6rem,12vw,9rem)] pb-[clamp(5rem,10vw,8rem)]">
-    <div class="max-w-[760px] mx-auto px-6">
-      <header class="mb-[clamp(3rem,6vw,4.5rem)]">
-        <h1 class="blog-title blog-title--page">{blog.heading}</h1>
-        <p class="blog-intro">{blog.body}</p>
-        <div class="blog-rule" aria-hidden="true"></div>
+  <main class="pt-[clamp(7rem,13vw,10rem)] pb-[var(--section)]">
+    <div class="jp-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
+      <header class="lg:col-span-4">
+        <h1 class="jp-display jp-settle" style="--i:0; font-size: clamp(3rem, 7vw, 4.5rem);">{blogConfig.heading}<span class="jp-accent" aria-hidden="true">.</span></h1>
+        <p class="jp-lede mt-5 jp-settle" style="--i:1">{blogConfig.body} These are the latest posts. Each one opens on the blog itself.</p>
+        <div class="mt-7 jp-settle" style="--i:2">
+          <a href={blogConfig.blogUrl} target="_blank" rel="noopener" class="jp-btn-primary">Open the blog <span class="jp-arrow" aria-hidden="true">↗</span></a>
+        </div>
       </header>
-
-      <div class="space-y-8">
-        {posts.map((post, i) => (
-          <a href={`/blog/${post.slug}/`} class="blog-card p-6 sm:p-8">
-            <BlogCover image={post.image} class="mb-7" />
-            <h2 class="blog-card-title">{post.title}</h2>
-            <p class="blog-card-desc">{post.description}</p>
-            <div class="flex flex-wrap items-center gap-2 mt-6">
-              <time class="blog-pill blog-pill--date" datetime={post.pubDate}>
-                {new Date(post.pubDate).toLocaleDateString('id-ID', {
-                  year: 'numeric', month: 'long', day: 'numeric'
-                })}
-              </time>
-              {post.tags.map(tag => <span class="blog-pill">{tag}</span>)}
-            </div>
-          </a>
-        ))}
+      <div class="lg:col-span-8 jp-settle" style="--i:3">
+        <WritingList cards={cards} limit={limit} size="page" mode="latest" />
       </div>
     </div>
   </main>

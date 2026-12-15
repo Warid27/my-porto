@@ -3,10 +3,10 @@ import about from '../../data/about.json';
 ---
 <section id="about" class="jp-section">
   <div class="jp-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
-    <h2 class="jp-heading lg:col-span-5">{about.heading}</h2>
+    <h2 class="jp-heading lg:col-span-5" data-reveal="rise">{about.heading}</h2>
     <div class="lg:col-span-6 lg:col-start-7">
       {about.paragraphs.map(p => (
-        <p class="jp-lede mb-6 last:mb-0">{p}</p>
+        <p class="jp-lede mb-6 last:mb-0" data-reveal="rise">{p}</p>
       ))}
       <p class="mt-10 text-[0.9375rem] text-[var(--text-secondary)]">
         <span class="jp-meta mr-3">{about.interestsLabel}</span>
