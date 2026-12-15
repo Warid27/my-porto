@@ -1,11 +1,14 @@
 /**
- * Photos for blog posts. The blog's pipeline (Warid27/my-blogs-automation) finds them on
- * Wikimedia Commons, only public domain / CC0 / CC BY / CC BY-SA, and stores them in the post's
- * metadata with author, licence and a link to the file's Commons page. This file reads them
- * back, keeps only well-formed Commons entries, and builds the credited figures.
+ * Pictures for blog posts. The blog's pipeline (Warid27/my-blogs-automation) either draws an
+ * illustration with Workers AI and stores it on the blog API's own media route, or finds a photo
+ * on Wikimedia Commons (public domain / CC0 / CC BY / CC BY-SA) with author, licence and a link
+ * to the file's Commons page. This file reads them back from the post's metadata, keeps only
+ * well-formed entries from those two places, and builds the credited figures.
  */
 
 export interface PostImage {
+  /** `ai`: an illustration made with AI; `commons`: a credited Wikimedia Commons photo. */
+  kind: 'ai' | 'commons';
   src: string;
   width: number;
   height: number;
@@ -13,11 +16,18 @@ export interface PostImage {
   creator: string;
   license: string;
   licenseUrl?: string;
-  sourceUrl: string;
+  /** The file's Commons page; only Commons photos have one. */
+  sourceUrl?: string;
 }
 
 /** Hosts Wikimedia Commons serves files and thumbnails from. */
 const IMAGE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org'];
+
+/** AI illustrations are served only from the blog API's media route. */
+const AI_IMAGE = /^https:\/\/api-blog\.warid\.web\.id\/media\/post-images\/[a-z0-9-]{1,160}\.(?:jpg|png|webp)$/;
+
+const isAiImage = (raw: Record<string, any>) =>
+  raw.provider === 'workers-ai' && typeof raw.src === 'string' && AI_IMAGE.test(raw.src);
 
 const httpsOn = (value: unknown, hosts?: string | string[]): value is string => {
   if (typeof value !== 'string') return false;
@@ -43,18 +53,33 @@ export function imagesFromMetadata(metadata: unknown): PostImage[] {
   if (!Array.isArray(list)) return [];
   return list
     .filter((raw): raw is Record<string, any> => !!raw && typeof raw === 'object')
-    .filter((raw) => httpsOn(raw.src, IMAGE_HOSTS) && httpsOn(raw.source_url, 'commons.wikimedia.org'))
+    .filter((raw) => isAiImage(raw) || (httpsOn(raw.src, IMAGE_HOSTS) && httpsOn(raw.source_url, 'commons.wikimedia.org')))
     .slice(0, 5)
-    .map((raw) => ({
-      src: raw.src,
-      width: Number(raw.width) || 1280,
-      height: Number(raw.height) || 853,
-      alt: typeof raw.alt === 'string' ? raw.alt : '',
-      creator: typeof raw.creator === 'string' && raw.creator ? raw.creator : 'Unknown',
-      license: typeof raw.license === 'string' ? raw.license : '',
-      licenseUrl: httpsOn(raw.license_url) ? raw.license_url : undefined,
-      sourceUrl: raw.source_url,
-    }));
+    .map((raw): PostImage => {
+      const alt = typeof raw.alt === 'string' ? raw.alt : '';
+      if (isAiImage(raw)) {
+        return {
+          kind: 'ai',
+          src: raw.src,
+          width: Number(raw.width) || 1024,
+          height: Number(raw.height) || 576,
+          alt,
+          creator: 'AI illustration',
+          license: 'Made with AI',
+        };
+      }
+      return {
+        kind: 'commons',
+        src: raw.src,
+        width: Number(raw.width) || 1280,
+        height: Number(raw.height) || 853,
+        alt,
+        creator: typeof raw.creator === 'string' && raw.creator ? raw.creator : 'Unknown',
+        license: typeof raw.license === 'string' ? raw.license : '',
+        licenseUrl: httpsOn(raw.license_url) ? raw.license_url : undefined,
+        sourceUrl: raw.source_url,
+      };
+    });
 }
 
 const THUMB = /\/(\d+)px-([^/]+)$/;
@@ -68,8 +93,12 @@ export const srcsetOf = (image: PostImage) =>
 const esc = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** "Photo: Ana · CC BY-SA 4.0 · Wikimedia Commons", with the licence and the file page linked. */
+/**
+ * "Photo: Ana · CC BY-SA 4.0 · Wikimedia Commons", with the licence and the file page linked,
+ * or "Illustration made with AI" for an AI picture.
+ */
 export function creditHtml(image: PostImage): string {
+  if (image.kind === 'ai' || !image.sourceUrl) return 'Illustration made with AI';
   const license = image.licenseUrl
     ? `<a href="${esc(image.licenseUrl)}" target="_blank" rel="license noopener">${esc(image.license)}</a>`
     : esc(image.license);
