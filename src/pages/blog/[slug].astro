@@ -1,0 +1,281 @@
+---
+import { Icon } from 'astro-icon/components';
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import site from '../../../data/site.json';
+import { postPath, type BlogPost } from '../../lib/blog-core';
+import { blogConfig, buildTimePosts, formatPostDate } from '../../lib/blog-data';
+import { renderPost } from '../../lib/markdown';
+
+// One page per published post, read from the blog's API at build. The deploy workflow also
+// rebuilds on a schedule, and functions/blog/[[path]].ts sends a post too new for this build
+// to blog.warid.web.id until the next one.
+export async function getStaticPaths() {
+  const { posts } = await buildTimePosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      newer: posts[i - 1] ?? null,
+      older: posts[i + 1] ?? null,
+      more: posts.filter((p) => p.slug !== post.slug).slice(0, 6),
+    },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  newer: BlogPost | null;
+  older: BlogPost | null;
+  more: BlogPost[];
+}
+
+const { post, newer, older, more } = Astro.props;
+const { html, toc } = renderPost(post.content, post.title);
+const url = new URL(postPath(post.slug), site.domain).toString();
+const original = `${blogConfig.blogUrl.replace(/\/$/, '')}/blog/${encodeURIComponent(post.slug)}`;
+const published = post.date ? new Date(post.date).toISOString() : undefined;
+const modified = post.updated ? new Date(post.updated).toISOString() : undefined;
+const showUpdated = post.updated && post.date && post.updated.slice(0, 10) !== post.date.slice(0, 10);
+
+// Read next: the same tags first, then the newest, leaving out the posts already linked below.
+const linked = new Set([newer?.slug, older?.slug]);
+const sameTag = (p: BlogPost) => p.tags.some((t) => post.tags.includes(t));
+const readNext = [...more.filter(sameTag), ...more.filter((p) => !sameTag(p))]
+  .filter((p) => !linked.has(p.slug))
+  .slice(0, 3);
+
+const share = [
+  { label: 'Share on X', icon: 'simple-icons:x', href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}` },
+  { label: 'Share on LinkedIn', icon: 'simple-icons:linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+  { label: 'Share on WhatsApp', icon: 'simple-icons:whatsapp', href: `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}` },
+];
+
+const breadcrumbs = [
+  { name: 'Home', url: `${site.domain}/` },
+  { name: 'Blog', url: `${site.domain}/blog/` },
+  { name: post.title, url },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.excerpt,
+  url,
+  mainEntityOfPage: url,
+  inLanguage: 'id',
+  datePublished: published,
+  dateModified: modified ?? published,
+  wordCount: post.words,
+  keywords: post.tags.length ? post.tags.join(', ') : undefined,
+  author: { '@type': 'Person', name: site.name, url: site.domain },
+  publisher: { '@type': 'Person', name: site.name, url: site.domain },
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+  },
+};
+---
+<Layout
+  title={post.title}
+  description={post.excerpt || blogConfig.body}
+  ogType="article"
+  publishedTime={published}
+  modifiedTime={modified}
+  breadcrumbs={breadcrumbs}
+  structuredData={structuredData}
+>
+  <Navbar />
+  <main class="jp-post" id="top">
+    <header class="jp-wrap jp-post-head">
+      <nav aria-label="Breadcrumb" class="jp-post-crumbs jp-settle" style="--i:0">
+        <a href="/blog/" class="jp-post-back"><Icon name="lucide:arrow-left" aria-hidden="true" /> Writing</a>
+      </nav>
+      <p class="jp-meta jp-post-meta jp-settle" style="--i:1">
+        {post.date && <time datetime={published}>{formatPostDate(post.date)}</time>}
+        <span aria-hidden="true">·</span>
+        <span>{post.minutes} min read</span>
+        <span aria-hidden="true" class="hidden sm:inline">·</span>
+        <span class="hidden sm:inline">{post.words.toLocaleString('en-US')} words</span>
+      </p>
+      <h1 class="jp-post-title jp-settle" style="--i:2" lang="id">{post.title}</h1>
+      {post.excerpt && <p class="jp-post-lede jp-settle" style="--i:3" lang="id">{post.excerpt}</p>}
+      <div class="jp-post-byline jp-settle" style="--i:4">
+        <span class="jp-post-avatar" aria-hidden="true">{site.firstName.charAt(0)}</span>
+        <span>
+          <span class="block text-[var(--text-primary)] font-medium">{site.name}</span>
+          <span class="jp-meta">Written in Indonesian{showUpdated && <> · updated <time datetime={modified}>{formatPostDate(post.updated)}</time></>}</span>
+        </span>
+        {post.tags.length > 0 && (
+          <ul class="jp-post-tags" role="list" aria-label="Tags">
+            {post.tags.slice(0, 4).map((tag) => <li class="jp-chip">{tag}</li>)}
+          </ul>
+        )}
+      </div>
+    </header>
+
+    <div class="jp-wrap jp-post-grid">
+      <aside class="jp-post-rail" aria-label="Share this post">
+        <div class="jp-post-rail-inner">
+          <button type="button" class="jp-share-btn" data-copy-link={url} aria-label="Copy link">
+            <Icon name="lucide:link" class="jp-copy-idle" aria-hidden="true" />
+            <Icon name="lucide:check" class="jp-copy-done" aria-hidden="true" />
+          </button>
+          {share.map((s) => (
+            <a class="jp-share-btn" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><Icon name={s.icon} aria-hidden="true" /></a>
+          ))}
+        </div>
+      </aside>
+
+      <div class="jp-post-main">
+        {toc.length > 1 && (
+          <details class="jp-toc-mobile">
+            <summary><Icon name="lucide:list" aria-hidden="true" /> On this page <span class="jp-meta">{toc.filter((t) => t.depth === 2).length} sections</span></summary>
+            <ol role="list">
+              {toc.map((t) => <li class={`is-h${t.depth}`}><a href={`#${t.id}`} lang="id">{t.text}</a></li>)}
+            </ol>
+          </details>
+        )}
+
+        <article class="jp-prose" lang="id" data-read-progress set:html={html} />
+
+        <div class="jp-post-endmark" aria-hidden="true"><span></span></div>
+
+        <section class="jp-post-after" aria-label="After reading">
+          <div class="jp-post-sharebar">
+            <p class="jp-meta">Share this post</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="jp-share-btn" data-copy-link={url} aria-label="Copy link">
+                <Icon name="lucide:link" class="jp-copy-idle" aria-hidden="true" />
+                <Icon name="lucide:check" class="jp-copy-done" aria-hidden="true" />
+              </button>
+              {share.map((s) => (
+                <a class="jp-share-btn" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><Icon name={s.icon} aria-hidden="true" /></a>
+              ))}
+              <button type="button" class="jp-share-btn" data-native-share hidden aria-label="More ways to share"><Icon name="lucide:share-2" aria-hidden="true" /></button>
+            </div>
+          </div>
+          <a href={original} target="_blank" rel="noopener" class="jp-link jp-meta">Also on blog.warid.web.id <span aria-hidden="true">↗</span></a>
+        </section>
+
+        {(newer || older) && (
+          <nav class="jp-post-pager" aria-label="More posts">
+            {older ? (
+              <a href={postPath(older.slug)} class="jp-pager-card" data-spotlight>
+                <span class="jp-meta"><Icon name="lucide:arrow-left" aria-hidden="true" /> Older</span>
+                <span class="jp-pager-title" lang="id">{older.title}</span>
+              </a>
+            ) : <span></span>}
+            {newer && (
+              <a href={postPath(newer.slug)} class="jp-pager-card is-next" data-spotlight>
+                <span class="jp-meta">Newer <Icon name="lucide:arrow-right" aria-hidden="true" /></span>
+                <span class="jp-pager-title" lang="id">{newer.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
+
+      {toc.length > 1 && (
+        <aside class="jp-post-toc" aria-label="On this page">
+          <div class="jp-post-toc-inner">
+            <p class="jp-meta jp-toc-label">On this page</p>
+            <ol role="list" data-toc>
+              {toc.map((t) => <li class={`is-h${t.depth}`}><a href={`#${t.id}`} lang="id">{t.text}</a></li>)}
+            </ol>
+            <a href="#top" class="jp-toc-top jp-meta"><Icon name="lucide:arrow-up" aria-hidden="true" /> Back to top</a>
+          </div>
+        </aside>
+      )}
+    </div>
+
+    {readNext.length > 0 && (
+      <section class="jp-post-next" aria-labelledby="read-next">
+        <div class="jp-wrap">
+          <div class="flex items-end justify-between gap-6 flex-wrap">
+            <h2 id="read-next" class="jp-heading">Read next<span class="jp-accent" aria-hidden="true">.</span></h2>
+            <a href="/blog/" class="jp-link">All posts <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="jp-next-grid" role="list">
+            {readNext.map((p) => (
+              <li class="jp-next-card" data-spotlight data-reveal="rise">
+                <p class="jp-meta">{p.date && <time datetime={p.date.slice(0, 10)}>{formatPostDate(p.date)}</time>} · {p.minutes} min read</p>
+                <h3 class="jp-next-title" lang="id"><a href={postPath(p.slug)} class="jp-card-link">{p.title}</a></h3>
+                {p.excerpt && <p class="jp-next-excerpt" lang="id">{p.excerpt}</p>}
+                <span class="jp-next-arrow" aria-hidden="true">→</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </main>
+  <Footer />
+
+  <a href="#top" class="jp-to-top" aria-label="Back to top" data-to-top><Icon name="lucide:arrow-up" aria-hidden="true" /></a>
+</Layout>
+
+<script>
+  // Copy link, with a short tick when it worked.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyLink ?? location.href);
+        button.classList.add('is-copied');
+        button.setAttribute('aria-label', 'Link copied');
+        setTimeout(() => {
+          button.classList.remove('is-copied');
+          button.setAttribute('aria-label', 'Copy link');
+        }, 1800);
+      } catch {
+        // Clipboard blocked: leave the button as it was.
+      }
+    });
+  });
+
+  // The phone's own share sheet, where there is one.
+  const nativeShare = document.querySelector<HTMLButtonElement>('[data-native-share]');
+  if (nativeShare && 'share' in navigator) {
+    nativeShare.hidden = false;
+    nativeShare.addEventListener('click', () => {
+      navigator.share({ title: document.title, url: location.href }).catch(() => {});
+    });
+  }
+
+  // The contents list marks the section being read.
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc] a'));
+  const headings = tocLinks
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter((h): h is HTMLElement => Boolean(h));
+  if (headings.length && 'IntersectionObserver' in window) {
+    const mark = (id: string) => tocLinks.forEach((a) => a.toggleAttribute('aria-current', a.hash.slice(1) === id));
+    const seen = new Map<string, boolean>();
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      const visible = headings.find((h) => seen.get(h.id));
+      if (visible) mark(visible.id);
+      else {
+        const above = headings.filter((h) => h.getBoundingClientRect().top < 120).pop();
+        if (above) mark(above.id);
+      }
+    }, { rootMargin: '-90px 0px -65% 0px' });
+    headings.forEach((h) => spy.observe(h));
+  }
+
+  // Close the phone contents list after a jump.
+  document.querySelectorAll<HTMLAnchorElement>('.jp-toc-mobile a').forEach((a) =>
+    a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')),
+  );
+
+  // Back-to-top shows once the reader is well into the post.
+  const toTop = document.querySelector<HTMLElement>('[data-to-top]');
+  const showTop = () => toTop?.classList.toggle('is-shown', window.scrollY > window.innerHeight * 1.2);
+  window.addEventListener('scroll', showTop, { passive: true });
+  showTop();
+  toTop?.addEventListener('click', (event) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+</script>

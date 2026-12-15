@@ -19,11 +19,13 @@ const { cards, limit, size = 'home', mode = 'config' } = Astro.props;
       </p>
       <div>
         <h3 class="jp-writing-title">
-          <a href={post.url} target="_blank" rel="noopener" class="jp-card-link" lang="id">{post.title}<span class="sr-only"> (opens the blog in a new tab)</span></a>
+          {post.url.startsWith('/')
+            ? <a href={post.url} class="jp-card-link" lang="id">{post.title}</a>
+            : <a href={post.url} target="_blank" rel="noopener" class="jp-card-link" lang="id">{post.title}<span class="sr-only"> (opens the blog in a new tab)</span></a>}
         </h3>
         {post.excerpt && <p class="mt-2 text-[var(--text-secondary)] max-w-[62ch]" lang="id">{post.excerpt}</p>}
       </div>
-      <span class="jp-writing-arrow" aria-hidden="true">↗</span>
+      <span class="jp-writing-arrow" aria-hidden="true">{post.url.startsWith('/') ? '→' : '↗'}</span>
     </li>
   ))}
 </ol>
@@ -50,7 +52,8 @@ const { cards, limit, size = 'home', mode = 'config' } = Astro.props;
       const res = await fetch(`/api/blog?limit=${limit}&mode=${list.dataset.mode === 'latest' ? 'latest' : 'config'}`, { headers: { Accept: 'application/json' } });
       if (!res.ok) return;
       const data = (await res.json()) as { posts?: Card[]; live?: boolean };
-      const posts = (data.posts ?? []).filter((p) => p && typeof p.url === 'string' && p.url.startsWith(`${base}/`));
+      // Posts open on this site (/blog/<slug>/); a fallback card may still point at the blog itself.
+      const posts = (data.posts ?? []).filter((p) => p && typeof p.url === 'string' && (/^\/blog\/[^/]+\/$/.test(p.url) || p.url.startsWith(`${base}/`)));
       if (!data.live || posts.length === 0) return;
       const current = Array.from(list.querySelectorAll('a')).map((a) => a.getAttribute('href')).join('|');
       if (current === posts.map((p) => p.url).join('|')) return;
@@ -67,11 +70,14 @@ const { cards, limit, size = 'home', mode = 'config' } = Astro.props;
         const body = el('div');
         const h3 = el('h3', 'jp-writing-title');
         const a = el('a', 'jp-card-link', post.title);
+        const local = post.url.startsWith('/');
         a.href = post.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
         a.lang = 'id';
-        a.append(el('span', 'sr-only', ' (opens the blog in a new tab)'));
+        if (!local) {
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.append(el('span', 'sr-only', ' (opens the blog in a new tab)'));
+        }
         h3.append(a);
         body.append(h3);
         if (post.excerpt) {
@@ -79,7 +85,7 @@ const { cards, limit, size = 'home', mode = 'config' } = Astro.props;
           p.lang = 'id';
           body.append(p);
         }
-        const arrow = el('span', 'jp-writing-arrow', '↗');
+        const arrow = el('span', 'jp-writing-arrow', post.url.startsWith('/') ? '→' : '↗');
         arrow.setAttribute('aria-hidden', 'true');
         li.append(meta, body, arrow);
         return li;

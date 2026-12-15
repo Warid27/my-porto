@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild every six hours so new blog posts get their own reading page on this site.
+  schedule:
+    - cron: '23 */6 * * *'
 
 env:
   CLOUDFLARE_PROJECT: warid-portfolio

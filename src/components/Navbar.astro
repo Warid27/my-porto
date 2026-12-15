@@ -31,9 +31,19 @@ const here = (href: string) => (!href.includes('#') && Astro.url.pathname.starts
 
   // A hairline under the bar shows how far down the page you are, and the link for the section on screen is marked.
   const progress = nav?.querySelector<HTMLElement>('.jp-progress');
+  // On a post, it tracks the article itself rather than the whole page.
+  const reading = document.querySelector<HTMLElement>('[data-read-progress]');
   const setProgress = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress?.style.setProperty('--p', String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
+    let value: number;
+    if (reading) {
+      const box = reading.getBoundingClientRect();
+      const span = box.height - window.innerHeight * 0.6;
+      value = span > 0 ? (window.innerHeight * 0.4 - box.top) / span : 0;
+    } else {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      value = max > 0 ? window.scrollY / max : 0;
+    }
+    progress?.style.setProperty('--p', String(Math.min(Math.max(value, 0), 1)));
   };
   window.addEventListener('scroll', setProgress, { passive: true });
   window.addEventListener('resize', setProgress, { passive: true });
