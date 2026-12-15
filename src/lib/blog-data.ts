@@ -1,7 +1,11 @@
 import config from '../../data/blog.json';
-import { fetchCards, type BlogCard, type BlogConfig } from './blog-core';
+import { fetchCards, fetchPosts, type BlogCard, type BlogConfig, type BlogPost } from './blog-core';
 
-export const blogConfig = config as BlogConfig & {
+export const blogConfig = {
+  ...config,
+  // BLOG_API_URL points a local build at another copy of the API (for example a fixture server).
+  apiUrl: import.meta.env.BLOG_API_URL || config.apiUrl,
+} as BlogConfig & {
   heading: string;
   body: string;
   homeLimit?: number;
@@ -14,6 +18,10 @@ export const buildTimeCards = (mode: 'config' | 'latest' = 'config') => {
   if (!pending.has(mode)) pending.set(mode, fetchCards(mode === 'latest' ? { ...blogConfig, mode: 'latest' } : blogConfig));
   return pending.get(mode)!;
 };
+
+// Every visible post, newest first, for the reading pages. Read once per build.
+let allPosts: Promise<{ posts: BlogPost[]; live: boolean }> | undefined;
+export const buildTimePosts = () => (allPosts ??= fetchPosts(blogConfig));
 
 export const formatPostDate = (iso: string) => {
   const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
