@@ -17,6 +17,8 @@ export interface BlogConfig {
   fallback?: { slug: string; title: string; date: string }[];
 }
 
+import { imagesFromMetadata, type PostImage } from './post-images';
+
 /** A whole post, for the reading pages built at /blog/<slug>/. */
 export interface BlogPost {
   slug: string;
@@ -28,6 +30,8 @@ export interface BlogPost {
   minutes: number;
   words: number;
   tags: string[];
+  /** Credited Wikimedia Commons photos; the first is the cover. */
+  images: PostImage[];
 }
 
 export interface BlogCard {
@@ -49,6 +53,7 @@ interface ApiPost {
   created_at?: string | null;
   updated_at?: string | null;
   status?: string | null;
+  metadata?: string | Record<string, unknown> | null;
 }
 
 /** Some generated titles come wrapped in quote marks; drop them. */
@@ -135,6 +140,7 @@ export function toPosts(posts: ApiPost[], config: BlogConfig): BlogPost[] {
     minutes: minutesOf(p),
     words: p.word_count ?? (p.content ?? '').split(/\s+/).filter(Boolean).length,
     tags: parseTags(p.tags),
+    images: imagesFromMetadata(p.metadata),
   }));
 }
 
