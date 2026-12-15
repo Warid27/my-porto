@@ -7,6 +7,7 @@ import site from '../../../data/site.json';
 import { postPath, type BlogPost } from '../../lib/blog-core';
 import { blogConfig, buildTimePosts, formatPostDate } from '../../lib/blog-data';
 import { renderPost } from '../../lib/markdown';
+import { atWidth, creditHtml, figureHtml, insertFigures, srcsetOf } from '../../lib/post-images';
 
 // One page per published post, read from the blog's API at build. The deploy workflow also
 // rebuilds on a schedule, and functions/blog/[[path]].ts sends a post too new for this build
@@ -32,7 +33,11 @@ interface Props {
 }
 
 const { post, newer, older, more } = Astro.props;
-const { html, toc } = renderPost(post.content, post.title);
+const rendered = renderPost(post.content, post.title);
+const toc = rendered.toc;
+// Credited Wikimedia Commons photos: the first leads the post, the rest sit between sections.
+const [cover, ...inline] = post.images ?? [];
+const html = insertFigures(rendered.html, inline.map(figureHtml));
 const url = new URL(postPath(post.slug), site.domain).toString();
 const original = `${blogConfig.blogUrl.replace(/\/$/, '')}/blog/${encodeURIComponent(post.slug)}`;
 const published = post.date ? new Date(post.date).toISOString() : undefined;
@@ -69,6 +74,7 @@ const structuredData = {
   datePublished: published,
   dateModified: modified ?? published,
   wordCount: post.words,
+  image: cover ? atWidth(cover.src, 1280) : undefined,
   keywords: post.tags.length ? post.tags.join(', ') : undefined,
   author: { '@type': 'Person', name: site.name, url: site.domain },
   publisher: { '@type': 'Person', name: site.name, url: site.domain },
@@ -82,6 +88,7 @@ const structuredData = {
   title={post.title}
   description={post.excerpt || blogConfig.body}
   ogType="article"
+  ogImage={cover ? atWidth(cover.src, 1280) : undefined}
   publishedTime={published}
   modifiedTime={modified}
   breadcrumbs={breadcrumbs}
@@ -114,6 +121,21 @@ const structuredData = {
           </ul>
         )}
       </div>
+      {cover && (
+        <figure class="jp-post-cover jp-settle" style="--i:5">
+          <img
+            src={atWidth(cover.src, 1280)}
+            srcset={srcsetOf(cover)}
+            sizes="(min-width: 1024px) 52rem, 100vw"
+            width={cover.width}
+            height={cover.height}
+            alt={cover.alt}
+            fetchpriority="high"
+            decoding="async"
+          />
+          <figcaption set:html={creditHtml(cover)} />
+        </figure>
+      )}
     </header>
 
     <div class="jp-wrap jp-post-grid">
@@ -157,6 +179,9 @@ const structuredData = {
               <button type="button" class="jp-share-btn" data-native-share hidden aria-label="More ways to share"><Icon name="lucide:share-2" aria-hidden="true" /></button>
             </div>
           </div>
+          {cover && (
+            <p class="jp-meta jp-post-credits">Photos from Wikimedia Commons under free licences (public domain or Creative Commons), credited under each picture.</p>
+          )}
           <a href={original} target="_blank" rel="noopener" class="jp-link jp-meta">Also on blog.warid.web.id <span aria-hidden="true">↗</span></a>
         </section>
 

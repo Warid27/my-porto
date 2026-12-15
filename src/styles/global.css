@@ -680,6 +680,29 @@ html { scroll-padding-top: 6rem; }
   hyphens: auto;
 }
 .jp-prose > * + * { margin-top: 1.35em; }
+
+/* Post photos (Wikimedia Commons, credited) */
+.jp-post-cover { margin-top: 2.25rem; }
+.jp-post-cover img,
+.jp-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.875rem;
+  background: var(--bg-card);
+}
+.jp-post-cover figcaption,
+.jp-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.jp-post-cover figcaption a,
+.jp-figure figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.jp-prose > .jp-figure { margin-top: 2.4em; }
+.jp-prose > .jp-figure + h2 { margin-top: 1.6em; }
+.jp-post-credits { max-width: 52ch; }
 .jp-prose > p:first-of-type::first-letter {
   float: left;
   font-family: 'Cormorant Garamond', Georgia, serif;
