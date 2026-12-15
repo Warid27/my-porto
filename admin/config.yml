@@ -1,4 +1,4 @@
-# Admin for warid.web.id, served at /admin. Every save is a commit to data/*.json on main,
+# Admin for warid.web.id, served at https://admin-web.warid.web.id. Every save is a commit to data/*.json on main,
 # and the GitHub Actions deploy rebuilds the site in a minute or two. No server, no database.
 # Sign in with a GitHub fine-grained token that can read and write Contents on Warid27/my-porto only.
 
@@ -14,6 +14,7 @@ backend:
 
 app_title: warid.web.id admin
 site_url: https://warid.web.id
+display_url: https://warid.web.id
 media_folder: src/assets/projects
 public_folder: /projects
 

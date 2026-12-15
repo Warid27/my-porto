@@ -4,7 +4,7 @@
  *
  * Used twice: at build time by Astro (so the HTML already has posts), and at request
  * time by the Pages Function in functions/api/blog.ts (so new posts show up without a
- * rebuild). Which posts appear is set in data/blog.json, editable from /admin.
+ * rebuild). Which posts appear is set in data/blog.json, editable from the admin at admin-web.warid.web.id.
  */
 
 export interface BlogConfig {

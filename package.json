@@ -3,9 +3,10 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
-    "dev": "node scripts/copy-cms.mjs && astro dev",
-    "build": "node scripts/copy-cms.mjs && astro build",
-    "preview": "astro preview"
+    "dev": "astro dev",
+    "build": "astro build && node scripts/build-admin.mjs",
+    "preview": "astro preview",
+    "admin:build": "node scripts/build-admin.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.2.1",

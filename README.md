@@ -13,7 +13,7 @@ Personal portfolio and blog, live at [warid.web.id](https://warid.web.id).
 | Icons | astro-icon with Lucide and Simple Icons |
 | Contact form | Cloudflare Pages Function (`functions/api/contact.ts`) with Web3Forms and optional Turnstile |
 | Blog | Posts come from the blog API at `api-blog.warid.web.id` (repo `my-blogs-automation`): read at build, then refreshed in the browser through `functions/api/blog.ts` |
-| Admin | Sveltia CMS at `/admin`, which commits to `data/*.json` on `main` |
+| Admin | Sveltia CMS at [admin-web.warid.web.id](https://admin-web.warid.web.id), its own Pages project (`warid-admin`), which commits to `data/*.json` on `main` |
 | Package manager | Bun (CI uses `bun install --frozen-lockfile`) |
 | Deployment | GitHub Actions → Cloudflare Pages, on every push to `main` |
 
@@ -40,13 +40,13 @@ bun run preview   # preview the build
 
 ## Admin panel
 
-Open [warid.web.id/admin](https://warid.web.id/admin/) and sign in with a GitHub fine-grained personal access token:
+Open [admin-web.warid.web.id](https://admin-web.warid.web.id) and sign in with a GitHub fine-grained personal access token:
 
 1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
 2. Repository access: only `Warid27/my-porto`. Permissions: Contents, read and write.
 3. Paste the token on the admin sign-in screen. It stays in that browser only.
 
-Every save is a commit to `main`, and the deploy workflow publishes it in a minute or two. There is no server or database behind the admin. The CMS files are copied from `node_modules/@sveltia/cms` into `public/admin/` by `scripts/copy-cms.mjs` at build time and are not committed.
+Every save is a commit to `main`, and the deploy workflow publishes it in a minute or two. There is no server or database behind the admin. The admin lives in `admin/`. `scripts/build-admin.mjs` builds it into `dist-admin/` with the CMS files copied from `node_modules/@sveltia/cms`, and the deploy workflow publishes that folder to the `warid-admin` Pages project and connects the subdomain. `warid.web.id/admin` redirects there.
 
 ## License
 

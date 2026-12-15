@@ -5,3 +5,8 @@
 /blog/dari-nextjs-ke-astro          /blog/  301
 /blog/game-dev-log-1-prototipe-pertama/  /blog/  301
 /blog/game-dev-log-1-prototipe-pertama   /blog/  301
+
+# The admin moved to its own subdomain
+/admin   https://admin-web.warid.web.id/  301
+/admin/  https://admin-web.warid.web.id/  301
+/admin/* https://admin-web.warid.web.id/  301
