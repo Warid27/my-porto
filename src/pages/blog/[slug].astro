@@ -35,7 +35,7 @@ interface Props {
 const { post, newer, older, more } = Astro.props;
 const rendered = renderPost(post.content, post.title);
 const toc = rendered.toc;
-// Credited Wikimedia Commons photos: the first leads the post, the rest sit between sections.
+// AI illustrations or credited Commons photos: the first leads the post, the rest sit between sections.
 const [cover, ...inline] = post.images ?? [];
 const html = insertFigures(rendered.html, inline.map(figureHtml));
 const url = new URL(postPath(post.slug), site.domain).toString();
@@ -67,7 +67,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.title,
-  description: post.excerpt,
+  description: post.description,
   url,
   mainEntityOfPage: url,
   inLanguage: 'id',
@@ -86,7 +86,7 @@ const structuredData = {
 ---
 <Layout
   title={post.title}
-  description={post.excerpt || blogConfig.body}
+  description={post.description || blogConfig.body}
   ogType="article"
   ogImage={cover ? atWidth(cover.src, 1280) : undefined}
   publishedTime={published}
@@ -180,7 +180,13 @@ const structuredData = {
             </div>
           </div>
           {cover && (
-            <p class="jp-meta jp-post-credits">Photos from Wikimedia Commons under free licences (public domain or Creative Commons), credited under each picture.</p>
+            <p class="jp-meta jp-post-credits">
+              {post.images.every((i) => i.kind === 'ai')
+                ? 'Illustrations made with AI for this post.'
+                : post.images.some((i) => i.kind === 'ai')
+                  ? 'Illustrations made with AI, and photos from Wikimedia Commons under free licences, credited under each picture.'
+                  : 'Photos from Wikimedia Commons under free licences (public domain or Creative Commons), credited under each picture.'}
+            </p>
           )}
           <a href={original} target="_blank" rel="noopener" class="jp-link jp-meta">Also on blog.warid.web.id <span aria-hidden="true">↗</span></a>
         </section>

@@ -27,10 +27,12 @@ export interface BlogPost {
   date: string;
   updated: string;
   excerpt: string;
+  /** The meta description the blog wrote for the post, or the excerpt when it has none. */
+  description: string;
   minutes: number;
   words: number;
   tags: string[];
-  /** Credited Wikimedia Commons photos; the first is the cover. */
+  /** AI illustrations or credited Wikimedia Commons photos; the first is the cover. */
   images: PostImage[];
 }
 
@@ -137,11 +139,28 @@ export function toPosts(posts: ApiPost[], config: BlogConfig): BlogPost[] {
     date: p.created_at ?? '',
     updated: p.updated_at ?? p.created_at ?? '',
     excerpt: excerptOf(p.content, 220),
+    description: metaDescriptionOf(p.metadata) ?? excerptOf(p.content, 160),
     minutes: minutesOf(p),
     words: p.word_count ?? (p.content ?? '').split(/\s+/).filter(Boolean).length,
     tags: parseTags(p.tags),
     images: imagesFromMetadata(p.metadata),
   }));
+}
+
+/** The post's own meta description from its metadata, when it has a usable one (50+ characters). */
+export function metaDescriptionOf(metadata: unknown): string | undefined {
+  let meta: unknown = metadata;
+  if (typeof metadata === 'string') {
+    try {
+      meta = JSON.parse(metadata);
+    } catch {
+      return undefined;
+    }
+  }
+  const value = (meta as { meta_description?: unknown } | null)?.meta_description;
+  if (typeof value !== 'string') return undefined;
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text.length >= 50 ? text.slice(0, 200) : undefined;
 }
 
 /** Cards built from the fallback list in data/blog.json, for when the API can't be reached. */
