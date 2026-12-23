@@ -33,10 +33,23 @@ const stats = [
       </div>
 
       <div class="lg:col-span-4 jp-settle" style="--i:5">
-        {/* An ink circle, drawn once on load. It leans a little toward a mouse pointer. */}
-        <svg class="jp-enso" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-parallax>
-          <path pathLength="1" d="M318 92c-34-38-92-58-148-46C94 62 44 128 52 206c8 82 80 140 160 136 86-4 146-76 138-158-3-30-14-56-32-78" />
-        </svg>
+        {/* A small 3D still life. The ink circle shows first, and stays if 3D can't run. */}
+        <figure class="jp-stage" data-stage>
+          <div class="jp-stage-frame">
+            <svg class="jp-enso jp-stage-fallback" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-parallax>
+              <path pathLength="1" d="M318 92c-34-38-92-58-148-46C94 62 44 128 52 206c8 82 80 140 160 136 86-4 146-76 138-158-3-30-14-56-32-78" />
+            </svg>
+            <canvas class="jp-stage-canvas" role="img" aria-label="A 3D model of a laptop on a wooden stand, turning slowly. Drag to turn it." data-stage-canvas></canvas>
+          </div>
+          <figcaption class="jp-stage-bar">
+            <span class="jp-stage-models" role="group" aria-label="Choose what the 3D model shows">
+              <button type="button" class="jp-stage-btn" data-model="laptop" aria-pressed="true">Web</button>
+              <button type="button" class="jp-stage-btn" data-model="controller" aria-pressed="false">Games</button>
+              <button type="button" class="jp-stage-btn" data-model="arcade" aria-pressed="false">Arcade</button>
+            </span>
+            <span class="jp-stage-hint">Drag to turn</span>
+          </figcaption>
+        </figure>
         <dl class="jp-rows">
           {hero.facts.map(fact => (
             <div class="py-4 grid grid-cols-[6.5rem_1fr] gap-4">
@@ -75,6 +88,54 @@ const stats = [
       };
       requestAnimationFrame(tick);
     });
+  }
+
+  // The 3D still life loads only once the hero is on screen and the browser is idle.
+  // It skips Save-Data and browsers without WebGL; the ink circle stays in its place.
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  const canvas = stage?.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const hasWebGL = (() => {
+    try {
+      const probe = document.createElement('canvas');
+      return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  })();
+  if (stage && canvas && !saveData && hasWebGL) {
+    const start = () => {
+      import('../scripts/hero-stage')
+        .then(({ createStage }) => {
+          const view = createStage(canvas, { still: calm, small: window.matchMedia('(max-width: 767px)').matches });
+          stage.classList.add('is-live');
+          const labels: Record<string, string> = {
+            laptop: 'A 3D model of a laptop on a wooden stand, turning slowly. Drag to turn it.',
+            controller: 'A 3D model of a game controller on a wooden stand, turning slowly. Drag to turn it.',
+            arcade: 'A 3D model of an arcade cabinet on a wooden stand, turning slowly. Drag to turn it.',
+          };
+          stage.querySelectorAll<HTMLButtonElement>('[data-model]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.model as 'laptop' | 'controller' | 'arcade';
+              stage.querySelectorAll('[data-model]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+              canvas.setAttribute('aria-label', labels[key]);
+              view.show(key);
+            });
+          });
+        })
+        .catch(() => stage.classList.add('is-static'));
+    };
+    const idle = (cb: () => void) =>
+      'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 1800 }) : window.setTimeout(cb, 600);
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        seen.disconnect();
+        idle(start);
+      }
+    }, { rootMargin: '200px' });
+    seen.observe(stage);
+  } else {
+    stage?.classList.add('is-static');
   }
 
   // The ink circle leans toward the pointer, a few pixels at most.
