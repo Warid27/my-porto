@@ -2,32 +2,136 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import WritingList from '../../components/WritingList.astro';
-import { blogConfig, buildTimeCards } from '../../lib/blog-data';
+import PostCard from '../../components/PostCard.astro';
+import site from '../../../data/site.json';
+import { postPath } from '../../lib/blog-core';
+import { blogConfig, buildTimePosts } from '../../lib/blog-data';
+import { BLOG_CARD, coverPath } from '../../lib/covers';
 
-const { cards } = await buildTimeCards('latest');
-const limit = blogConfig.pageLimit ?? 12;
-const domain = Astro.site?.toString().replace(/\/$/, '') ?? '';
+// Every visible post, newest first, read from the blog's API at build. The deploy workflow
+// rebuilds on a schedule, so a new post gets its card and cover within a few hours.
+const { posts } = await buildTimePosts();
+const [featured, ...rest] = posts;
+
+// Topic filter: only topics that have posts, most posts first.
+const topicMap = new Map<string, { id: string; label: string; count: number }>();
+for (const p of posts) {
+  const t = topicMap.get(p.category.id) ?? { ...p.category, count: 0 };
+  t.count++;
+  topicMap.set(p.category.id, t);
+}
+const topics = [...topicMap.values()].sort((a, b) => b.count - a.count);
+
+const domain = site.domain.replace(/\/$/, '');
+const pageUrl = `${domain}/blog/`;
 const breadcrumbs = [
-  { name: 'Home', url: `${domain}/` },
-  { name: 'Blog', url: `${domain}/blog/` },
+  { name: 'Beranda', url: `${domain}/` },
+  { name: 'Blog', url: pageUrl },
 ];
+const title = 'Blog: Artikel Teknologi, AI, Karier & Keseharian';
+const description =
+  'Kumpulan artikel berbahasa Indonesia dari Sinatrya Al Warid tentang teknologi, AI, pemrograman, karier, kesehatan, kuliner, dan keseharian.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: `Blog ${site.name}`,
+  headline: title,
+  description,
+  url: pageUrl,
+  inLanguage: 'id',
+  image: `${domain}${BLOG_CARD}`,
+  author: { '@type': 'Person', name: site.name, url: `${domain}/` },
+  publisher: { '@type': 'Person', name: site.name, url: `${domain}/` },
+  blogPost: posts.slice(0, 30).map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.title,
+    url: `${domain}${postPath(p.slug)}`,
+    datePublished: p.date ? new Date(p.date).toISOString() : undefined,
+    image: `${domain}${coverPath(p.slug)}`,
+    articleSection: p.category.label,
+  })),
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+  },
+};
 ---
-<Layout title="Blog" description={blogConfig.body} breadcrumbs={breadcrumbs}>
+<Layout title={title} description={description} lang="id" ogImage={BLOG_CARD} ogImageAlt="Blog Sinatrya Al Warid" breadcrumbs={breadcrumbs} structuredData={structuredData}>
   <Navbar />
   <main class="pt-[clamp(7rem,13vw,10rem)] pb-[var(--section)]">
-    <div class="jp-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
-      <header class="lg:col-span-4">
-        <h1 class="jp-display jp-settle" style="--i:0; font-size: clamp(3rem, 7vw, 4.5rem);">{blogConfig.heading}<span class="jp-accent" aria-hidden="true">.</span></h1>
-        <p class="jp-lede mt-5 jp-settle" style="--i:1">{blogConfig.body} These are the latest posts, to read right here.</p>
-        <div class="mt-7 jp-settle" style="--i:2">
-          <a href={blogConfig.blogUrl} target="_blank" rel="noopener" class="jp-link">The full blog lives at blog.warid.web.id <span aria-hidden="true">↗</span></a>
+    <div class="jp-wrap">
+      <header class="jp-mag-head">
+        <div>
+          <h1 class="jp-display jp-settle" style="--i:0; font-size: clamp(3rem, 7vw, 4.5rem);">Blog<span class="jp-accent" aria-hidden="true">.</span></h1>
+          <p class="jp-lede mt-5 jp-settle max-w-[52ch]" style="--i:1">
+            Artikel tentang teknologi, AI, karier, dan keseharian, ditulis dalam bahasa Indonesia.
+          </p>
         </div>
+        {topics.length > 1 && (
+          <div class="jp-filters jp-settle" style="--i:2" role="group" aria-label="Saring menurut topik" data-topic-filter>
+            <button type="button" class="jp-chip" aria-pressed="true" data-topic="">Semua <span class="jp-chip-count">{posts.length}</span></button>
+            {topics.map((t) => (
+              <button type="button" class="jp-chip" aria-pressed="false" data-topic={t.id}>{t.label} <span class="jp-chip-count">{t.count}</span></button>
+            ))}
+          </div>
+        )}
       </header>
-      <div class="lg:col-span-8 jp-settle" style="--i:3">
-        <WritingList cards={cards} limit={limit} size="page" mode="latest" />
-      </div>
+
+      {posts.length === 0 ? (
+        <p class="jp-lede mt-16">
+          Artikel belum bisa dimuat. Baca langsung di <a href={blogConfig.blogUrl} class="jp-link">blog.warid.web.id</a>.
+        </p>
+      ) : (
+        <>
+          {featured && (
+            <div class="jp-mag-featured jp-settle" style="--i:3" data-topic-item={featured.category.id}>
+              <PostCard post={featured} variant="featured" eager />
+            </div>
+          )}
+          {rest.length > 0 && (
+            <ul class="jp-mag-grid" role="list">
+              {rest.map((post) => (
+                <li data-reveal="rise" data-topic-item={post.category.id}>
+                  <PostCard post={post} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p class="jp-meta mt-16" data-topic-empty hidden>Belum ada artikel di topik ini.</p>
+        </>
+      )}
+
+      <p class="jp-meta mt-16">
+        Artikel terbaru juga ada di <a href={blogConfig.blogUrl} class="jp-link">blog.warid.web.id <span aria-hidden="true">↗</span></a>
+      </p>
     </div>
   </main>
   <Footer />
 </Layout>
+
+<script>
+  // Topic chips show only that topic's posts; the page itself lists every post for search engines.
+  const group = document.querySelector<HTMLElement>('[data-topic-filter]');
+  if (group) {
+    const chips = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-topic]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-topic-item]'));
+    const empty = document.querySelector<HTMLElement>('[data-topic-empty]');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const topic = chip.dataset.topic ?? '';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let shown = 0;
+        items.forEach((item) => {
+          const match = !topic || item.dataset.topicItem === topic;
+          item.hidden = !match;
+          if (match) {
+            shown++;
+            item.classList.add('is-in');
+          }
+        });
+        if (empty) empty.hidden = shown > 0;
+      }),
+    );
+  }
+</script>

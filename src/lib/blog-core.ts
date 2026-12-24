@@ -18,6 +18,7 @@ export interface BlogConfig {
 }
 
 import { imagesFromMetadata, type PostImage } from './post-images';
+import { categoryOf, type Category } from './post-category';
 
 /** A whole post, for the reading pages built at /blog/<slug>/. */
 export interface BlogPost {
@@ -34,6 +35,9 @@ export interface BlogPost {
   tags: string[];
   /** AI illustrations or credited Wikimedia Commons photos; the first is the cover. */
   images: PostImage[];
+  /** The search phrase the post was written for, when the blog recorded one. */
+  keyword: string;
+  category: Category;
 }
 
 export interface BlogCard {
@@ -44,6 +48,7 @@ export interface BlogCard {
   minutes: number;
   tags: string[];
   url: string;
+  category: Category;
 }
 
 interface ApiPost {
@@ -128,6 +133,7 @@ export function toCards(posts: ApiPost[], config: BlogConfig): BlogCard[] {
     minutes: minutesOf(p),
     tags: parseTags(p.tags).slice(0, 3),
     url: postPath(p.slug),
+    category: categoryOf({ title: cleanTitle(p.title), tags: parseTags(p.tags), keyword: keywordOf(p.metadata) }),
   }));
 }
 
@@ -144,7 +150,28 @@ export function toPosts(posts: ApiPost[], config: BlogConfig): BlogPost[] {
     words: p.word_count ?? (p.content ?? '').split(/\s+/).filter(Boolean).length,
     tags: parseTags(p.tags),
     images: imagesFromMetadata(p.metadata),
+    keyword: keywordOf(p.metadata),
+    category: categoryOf({ title: cleanTitle(p.title), tags: parseTags(p.tags), keyword: keywordOf(p.metadata) }),
   }));
+}
+
+const metaObject = (metadata: unknown): Record<string, unknown> => {
+  let meta: unknown = metadata;
+  if (typeof metadata === 'string') {
+    try {
+      meta = JSON.parse(metadata);
+    } catch {
+      return {};
+    }
+  }
+  return meta && typeof meta === 'object' && !Array.isArray(meta) ? (meta as Record<string, unknown>) : {};
+};
+
+/** The focus keyword the blog wrote the post for (`focus_keyword`, else `keyword`), or ''. */
+export function keywordOf(metadata: unknown): string {
+  const meta = metaObject(metadata);
+  const value = [meta.focus_keyword, meta.keyword].find((v) => typeof v === 'string' && v.trim());
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
 }
 
 /** The post's own meta description from its metadata, when it has a usable one (50+ characters). */
@@ -174,6 +201,7 @@ export function fallbackCards(config: BlogConfig): BlogCard[] {
     minutes: 0,
     tags: [],
     url: `${base}/blog/${encodeURIComponent(p.slug)}`,
+    category: categoryOf({ title: p.title }),
   }));
 }
 

@@ -29,3 +29,11 @@ export const formatPostDate = (iso: string) => {
     ? ''
     : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 };
+
+/** "14 Agu 2026", for the Indonesian blog pages. */
+export const formatPostDateId = (iso: string) => {
+  const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(+date)
+    ? ''
+    : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+};
