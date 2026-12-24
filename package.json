@@ -21,8 +21,13 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260827.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@sveltia/cms": "5.8.0",
     "@types/three": "^0.188.0",
+    "satori": "0.12",
+    "sharp": "^0.35.6",
     "wrangler": "^4"
   }
 }

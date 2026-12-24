@@ -1,0 +1,42 @@
+---
+// One post in the blog's lists: its designed cover card, topic, title, excerpt and reading time.
+import type { BlogPost } from '../lib/blog-core';
+import { postPath } from '../lib/blog-core';
+import { formatPostDateId } from '../lib/blog-data';
+import { coverPath } from '../lib/covers';
+
+interface Props {
+  post: BlogPost;
+  variant?: 'featured' | 'grid';
+  /** The first card on the page loads at once; the rest wait until near the screen. */
+  eager?: boolean;
+}
+const { post, variant = 'grid', eager = false } = Astro.props;
+const featured = variant === 'featured';
+const HeadingTag = featured ? 'h2' : 'h3';
+---
+<article class={`jp-post-card ${featured ? 'is-featured' : ''}`} data-spotlight>
+  <div class="jp-post-card-media">
+    <img
+      src={coverPath(post.slug, featured ? 'large' : 'small')}
+      srcset={`${coverPath(post.slug, 'small')} 600w, ${coverPath(post.slug, 'large')} 1200w`}
+      sizes={featured ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw'}
+      width="1200"
+      height="630"
+      alt=""
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+    />
+  </div>
+  <div class="jp-post-card-body">
+    <p class="jp-post-card-topic" data-topic={post.category.id}>{post.category.label}</p>
+    <HeadingTag class="jp-post-card-title" lang="id"><a href={postPath(post.slug)} class="jp-card-link">{post.title}</a></HeadingTag>
+    {post.excerpt && <p class="jp-post-card-excerpt" lang="id">{post.excerpt}</p>}
+    <p class="jp-meta jp-post-card-meta">
+      {post.date && <time datetime={post.date.slice(0, 10)}>{formatPostDateId(post.date)}</time>}
+      <span aria-hidden="true">·</span>
+      <span>{post.minutes} menit baca</span>
+    </p>
+  </div>
+</article>
