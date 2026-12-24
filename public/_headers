@@ -1,4 +1,4 @@
 /blog/cover/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=3600
 /og/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=3600
