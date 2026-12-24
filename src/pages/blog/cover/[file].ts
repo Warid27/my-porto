@@ -26,7 +26,8 @@ export const GET: APIRoute = async ({ props }) => {
     meta: `${post.minutes} menit baca`,
     author: site.name,
     site: new URL(site.domain).host,
-    imageSrc: cover ? atWidth(cover.src, 1024) : undefined,
+    // Commons serves only its standard thumbnail widths (500, 960, 1280...).
+    imageSrc: cover ? atWidth(cover.src, 960) : undefined,
   });
   return new Response(size === 'small' ? card.small : card.large, { headers: { 'Content-Type': 'image/jpeg' } });
 };

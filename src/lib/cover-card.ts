@@ -54,15 +54,19 @@ const h = (type: string, style: Record<string, unknown>, ...children: (Node | st
 async function panelImage(src: string | undefined, width: number, height: number, timeoutMs = 15000): Promise<string | null> {
   if (!src) return null;
   try {
-    const res = await fetch(src, { signal: AbortSignal.timeout(timeoutMs), headers: { 'User-Agent': 'warid.web.id cover builder' } });
-    if (!res.ok) return null;
+    const res = await fetch(src, { signal: AbortSignal.timeout(timeoutMs), headers: { 'User-Agent': 'warid-web-id-cover-builder/1.0 (https://warid.web.id/)' } });
+    if (!res.ok) {
+      console.warn(`[covers] ${src} answered ${res.status}; drawing the card without a picture`);
+      return null;
+    }
     const input = Buffer.from(await res.arrayBuffer());
     const out = await sharp(input)
       .resize(width * 2, height * 2, { fit: 'cover', position: 'attention' })
       .jpeg({ quality: 82, mozjpeg: true })
       .toBuffer();
     return `data:image/jpeg;base64,${out.toString('base64')}`;
-  } catch {
+  } catch (error) {
+    console.warn(`[covers] Could not read ${src}: ${(error as Error).message}`);
     return null;
   }
 }
