@@ -94,15 +94,15 @@ const esc = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * "Photo: Ana · CC BY-SA 4.0 · Wikimedia Commons", with the licence and the file page linked,
- * or "Illustration made with AI" for an AI picture.
+ * "Foto: Ana · CC BY-SA 4.0 · Wikimedia Commons", with the licence and the file page linked,
+ * or "Ilustrasi dibuat dengan AI" for an AI picture (the posts are Indonesian).
  */
 export function creditHtml(image: PostImage): string {
-  if (image.kind === 'ai' || !image.sourceUrl) return 'Illustration made with AI';
+  if (image.kind === 'ai' || !image.sourceUrl) return 'Ilustrasi dibuat dengan AI';
   const license = image.licenseUrl
     ? `<a href="${esc(image.licenseUrl)}" target="_blank" rel="license noopener">${esc(image.license)}</a>`
     : esc(image.license);
-  return `Photo: ${esc(image.creator)} · ${license} · <a href="${esc(image.sourceUrl)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+  return `Foto: ${esc(image.creator)} · ${license} · <a href="${esc(image.sourceUrl)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 }
 
 export function figureHtml(image: PostImage): string {
